@@ -27,16 +27,24 @@ def main() -> None:
         optimizer.zero_grad()
 
         # TODO 1：用 x 和 w 计算 prediction，它应包含四个预测值。
+        prediction = x * w
 
         # TODO 2：计算每个样本的平方误差，再用 .mean() 得到平均损失 loss。
         # mean() 把四个误差的平方取平均，得到一个标量，供 backward() 使用。
+        loss = ((prediction - target)**2).mean()
 
         # TODO 3：计算梯度，再更新参数，参考 02_autograd.py。
+        loss.backward()
 
+        optimizer.step()
         # TODO 4：每隔 10 步打印更新后的 w 和重新计算的平均损失。
         # if step % 10 == 0:
         #     ...
-        pass
+        if step % 10 == 0:
+            new_prediction = x * w
+            new_loss = ((new_prediction - target)**2).mean()
+            print(f"更新后的 w={w.item():.6f}")
+            print(f"更新后的平均损失={new_loss:.6f}")
 
     # 未参与训练的输入，只用于检查，不进行梯度计算或参数更新。
     with torch.no_grad():
