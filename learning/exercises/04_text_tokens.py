@@ -16,27 +16,18 @@ def main() -> None:
     print("词表：", chars)
     print("词表大小：", len(chars))
 
-    # TODO 1：为 chars 中的字符依次分配从 0 开始的整数 ID。
-    # char_to_id 用字符查 ID；id_to_char 用 ID 查字符。
-    # 提示：enumerate(chars) 可以同时提供序号和字符。
     char_to_id = {}
     id_to_char = {}
+    for i, ch in enumerate(chars):
+        char_to_id[ch] = i
+        id_to_char[i] = ch
 
-    if not char_to_id or not id_to_char:
-        print("请先补全两个映射字典，再继续编码练习。")
-        return
+    token_ids = [char_to_id[ch] for ch in text]
+    decoded_text = "".join(id_to_char[token_id] for token_id in token_ids)
 
-    # TODO 2：把 text 中每个字符按原文顺序转换成 ID，存入 token_ids。
-    token_ids = []
-
-    # TODO 3：使用 id_to_char 将 token_ids 转回字符串，存入 decoded_text。
-    # 提示：可以用 ''.join(...) 将多个字符拼成字符串。
-    decoded_text = ""
-
-    # TODO 4：构造输入和目标，让每个输入位置的目标是原文中的下一个 token。
-    # 输入去掉最后一个 token，目标去掉第一个 token。
-    input_ids = []
-    target_ids = []
+    # 输入去掉最后一个 token，目标去掉第一个 token，使每位目标为下一个 token。
+    input_ids = token_ids[:-1]
+    target_ids = token_ids[1:]
 
     print("编码：", token_ids)
     print("还原：", repr(decoded_text))
