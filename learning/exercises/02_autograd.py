@@ -3,8 +3,7 @@
 在项目根目录运行：
     learning/.venv/bin/python learning/exercises/02_autograd.py
 
-先补全三个 TODO，保持 num_steps=1，观察 backward 前后及 step 后的变化。
-单步结果正确后再将 num_steps 改成 10，与 01_gradient_descent.py 对照。
+与 01_gradient_descent.py 对照：观察 zero_grad、backward、step 各步前后的变化。
 """
 
 import torch
@@ -23,22 +22,17 @@ def main() -> None:
     optimizer = torch.optim.SGD([w], lr=learning_rate)
 
     for step in range(1, num_steps + 1):
-        # TODO 1：调用 optimizer.zero_grad()，清除上一轮留下的梯度。
         optimizer.zero_grad()
 
         prediction = x * w
         loss = (prediction - target_value) ** 2
         print(f"第 {step} 步，backward 前：w={w.item():.6f}，损失={loss.item():.6f}")
 
-        # TODO 2：调用 loss.backward()，自动计算梯度。
-        # 不再手写 gradient = 2 * (prediction - target_value) * x。
         loss.backward()
 
         gradient = None if w.grad is None else w.grad.item()
         print(f"backward 后：w={w.item():.6f}，w.grad={gradient}")
 
-        # TODO 3：调用 optimizer.step()，根据梯度更新参数。
-        # 不再手写 w = w - learning_rate * gradient。
         optimizer.step()
 
         # 这里只查看更新后的结果，无需记录供反向传播使用的计算过程。

@@ -4,7 +4,6 @@
     learning/.venv/bin/python learning/exercises/03_batch_training.py
 
 目标：让 w 接近 4，并检查 x=5 时是否预测接近 20。
-循环中 TODO 尚未补全时，只会显示初始参数对应的结果。
 """
 
 import torch
@@ -21,28 +20,19 @@ def main() -> None:
 
     print("训练输入：", x.tolist())
     print("训练目标：", target.tolist())
-    print("请补全循环中的 TODO，再观察参数与损失的变化。")
 
     for step in range(1, num_steps + 1):
         optimizer.zero_grad()
 
-        # TODO 1：用 x 和 w 计算 prediction，它应包含四个预测值。
         prediction = x * w
-
-        # TODO 2：计算每个样本的平方误差，再用 .mean() 得到平均损失 loss。
         # mean() 把四个误差的平方取平均，得到一个标量，供 backward() 使用。
-        loss = ((prediction - target)**2).mean()
-
-        # TODO 3：计算梯度，再更新参数，参考 02_autograd.py。
+        loss = ((prediction - target) ** 2).mean()
         loss.backward()
-
         optimizer.step()
-        # TODO 4：每隔 10 步打印更新后的 w 和重新计算的平均损失。
-        # if step % 10 == 0:
-        #     ...
+
         if step % 10 == 0:
             new_prediction = x * w
-            new_loss = ((new_prediction - target)**2).mean()
+            new_loss = ((new_prediction - target) ** 2).mean()
             print(f"更新后的 w={w.item():.6f}")
             print(f"更新后的平均损失={new_loss:.6f}")
 
