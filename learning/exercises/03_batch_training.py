@@ -4,6 +4,17 @@
     learning/.venv/bin/python learning/exercises/03_batch_training.py
 
 目标：让 w 接近 4，并检查 x=5 时是否预测接近 20。
+
+阅读（卡关时按顺序看）：
+- 主读：《动手学深度学习》3.1–3.3（向量化样本、损失对一批数据取平均）
+  https://zh.d2l.ai/chapter_linear-networks/linear-regression.html
+  https://zh.d2l.ai/chapter_linear-networks/linear-regression-scratch.html
+- Tensor 操作不清时回看 2.1
+  https://zh.d2l.ai/chapter_preliminaries/ndarray.html
+- API：Tensor.mean / torch.no_grad
+  https://docs.pytorch.org/docs/stable/generated/torch.Tensor.mean.html
+  https://docs.pytorch.org/docs/stable/generated/torch.no_grad.html
+- 对照：单样本自动求导 [02_autograd.py](02_autograd.py)
 """
 
 import torch

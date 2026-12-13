@@ -2,7 +2,13 @@
 
 所属阶段：P0。状态：手算、纯 Python 循环更新、PyTorch 自动求导、梯度清除对照与四样本训练代码已核对；独立概念解释仍待验收。
 
-目标是理解一次参数更新。当前基础训练循环代码实践已通过，下列题目用于复核概念，不要求重做已完成的代码。不熟悉导数时可参考《动手学深度学习》2.4–2.5；线性模型与训练循环参考 3.1–3.3，整体安排见 [学习计划](../PLAN.md)。
+目标是理解一次参数更新。当前基础训练循环代码实践已通过，下列题目用于复核概念，不要求重做已完成的代码。整体安排见 [学习计划](../PLAN.md)。
+
+## 阅读（卡关时按顺序看）
+
+- 主读：《动手学深度学习》[2.4 微积分](https://zh.d2l.ai/chapter_preliminaries/calculus.html)、[2.5 自动微分](https://zh.d2l.ai/chapter_preliminaries/autograd.html)、[3.1–3.3 线性回归](https://zh.d2l.ai/chapter_linear-networks/linear-regression.html)
+- 补充：《从零构建大模型》附录 A（PyTorch 速览）；链式法则不清楚时看 [micrograd](https://github.com/karpathy/micrograd) / Karpathy 配套讲解
+- 对照代码：[01_gradient_descent.py](01_gradient_descent.py)、[02_autograd.py](02_autograd.py)
 
 ## 模型和数据
 

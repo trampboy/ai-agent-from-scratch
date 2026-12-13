@@ -1,6 +1,6 @@
 # 小模型训练学习计划
 
-路线确认日期：2026-10-05；三本教材学习安排修订日期：2026-10-10。当前阶段：P1.1 字符级编码与下一个 token 样本已通过；下一步为固定长度窗口与小批量，或按安排进入 P1.2。P0 基础训练循环代码实践已通过，独立概念解释仍待验收。
+路线确认日期：2026-10-05；三本教材学习安排修订日期：2026-10-10。当前阶段：P1.1–P1.3 练习包已就绪（05–11），由学习者按序批量完成；字符级编码样本已通过。P0 基础训练循环代码实践已通过，独立概念解释仍待验收。
 
 本计划用于学习模型训练全过程，并逐步把自己训练的小模型接入当前 Agent。主线是自己实现微型 GPT、从随机权重预训练、监督微调和工具调用；完成后，再使用已有的 Qwen 权重做对照实验。GAIA 是后续应用与评测目标，不承诺教学模型能够全面替代当前 DeepSeek 服务。
 
@@ -58,16 +58,38 @@
 
 补充实践：[多个样本训练练习](exercises/03_batch_training.py)。一次使用四个输入与目标，用平均平方误差作为损失，训练后检查未参与训练的 x=5。目标是理解向量 Tensor、逐元素运算、平均损失以及训练和检查的区别；这是已知简单线性关系上的学习实验，不作为复杂任务泛化能力的证据。
 
+P0 练习与阅读对照（文件头也有链接）：
+
+| 练习 | 主读 | 补充 / API |
+|------|------|------------|
+| [00](exercises/00-gradient.md) | [d2l 2.4](https://zh.d2l.ai/chapter_preliminaries/calculus.html)、[2.5](https://zh.d2l.ai/chapter_preliminaries/autograd.html)、[3.1–3.3](https://zh.d2l.ai/chapter_linear-networks/linear-regression.html) | 附录 A；[micrograd](https://github.com/karpathy/micrograd) |
+| [01](exercises/01_gradient_descent.py) | [d2l 3.1–3.2 从零实现](https://zh.d2l.ai/chapter_linear-networks/linear-regression-scratch.html) | [2.4 微积分](https://zh.d2l.ai/chapter_preliminaries/calculus.html) |
+| [02](exercises/02_autograd.py) | [d2l 2.5](https://zh.d2l.ai/chapter_preliminaries/autograd.html)；[Autograd 教程](https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html) | [backward](https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html) / [zero_grad](https://docs.pytorch.org/docs/stable/generated/torch.optim.Optimizer.zero_grad.html) |
+| [03](exercises/03_batch_training.py) | [d2l 3.1–3.3](https://zh.d2l.ai/chapter_linear-networks/linear-regression.html)（批量与平均损失） | [2.1](https://zh.d2l.ai/chapter_preliminaries/ndarray.html)；[mean](https://docs.pytorch.org/docs/stable/generated/torch.Tensor.mean.html) / [no_grad](https://docs.pytorch.org/docs/stable/generated/torch.no_grad.html) |
+
 ## P1 实现微型 GPT
 
-状态：进行中；[文本编码与下一个 token 样本](exercises/04_text_tokens.py) 已完成并清理 TODO。字符级编码、还原与输入/目标错位已验收；固定长度窗口与小批量尚未开始。以下子任务是安排，后续练习文件尚未全部创建。
+状态：进行中；[04](exercises/04_text_tokens.py) 已完成。已创建练习包 05–11（窗口/批量 → 张量与线性层 → 分类 → embedding → 因果/多头注意力），TODO 待学习者批量补全。P1.4 组装 GPT 尚未建练习文件。
 
-任务：按下面的顺序推进，每次只做其中一个可验收的小任务。结构先满足本机调试，参数规模在实现时根据词表等配置计算。
+任务：按编号顺序推进；可一次做多份，但每份仍需运行通过并能口头解释。结构先满足本机调试，参数规模在实现时根据词表等配置计算。
 
-1. **P1.1 文本到训练样本。** 主读《从零构建大模型》第 1 章概览与第 2 章的编码、样本部分；字符级练习已完成，用户能说明目标错位是为了对应下一个 token。下一步构造固定长度窗口和小批量。必要时参考《动手学深度学习》8.2–8.3。验收编码可还原、输入目标错位、批次形状；认识字符编码与子词分词的区别，后续再按任务选择 tokenizer。
-2. **P1.2 补齐模型层与分类训练基础。** 主读《动手学深度学习》2.1、2.3、3.4 softmax 回归、4.1 多层感知机、4.7 计算图、5.1–5.2 层与参数。拆成 Tensor 形状与矩阵乘法、带偏置的线性层与 nn.Module、小型两类分类训练三个任务；使用少量二维合成样本理解多参数、非线性、logits 与交叉熵。使用 PyTorch nn.CrossEntropyLoss 时传入 logits，避免额外做一次 softmax。能独立写出前向与训练循环并解释形状后，再回到《从零构建大模型》第 2 章的 embedding；不要求做完整图像分类项目。
-3. **P1.3 实现因果注意力。** 主读《从零构建大模型》第 3 章；用《动手学深度学习》10.3、10.5–10.6 查阅评分、多头、自注意力与位置编码。先做一个头，再加因果遮罩和多头；逐步解释 Q/K/V、矩阵维度、缩放与注意力权重。在评估模式下用修改未来 token 的对照检查较早位置的输出，验证遮罩实际有效。
-4. **P1.4 组装微型 GPT。** 主读《从零构建大模型》第 4 章，理解残差、归一化、前馈层、输出层和逐 token 生成。画出各层形状，统计参数，执行随机权重模型的前向与生成。这里沿 GPT 主线实现，不先做完整编码器—解码器模型。
+1. **P1.1 文本到训练样本。** 主读《从零构建大模型》第 1–2 章；[04](exercises/04_text_tokens.py) 已完成。[05_sliding_windows.py](exercises/05_sliding_windows.py) 练滑动窗口与小批量形状。必要时参考《动手学深度学习》8.2–8.3。
+2. **P1.2 补齐模型层与分类训练基础。** 主读《动手学深度学习》2.1、2.3、3.4、4.1、4.7、5.1–5.2。练习：[06_tensor_matmul.py](exercises/06_tensor_matmul.py)、[07_linear_module.py](exercises/07_linear_module.py)、[08_binary_classification.py](exercises/08_binary_classification.py)、[09_token_embedding.py](exercises/09_token_embedding.py)。CrossEntropyLoss 传入 logits，不要额外 softmax。
+3. **P1.3 实现因果注意力。** 主读《从零构建大模型》第 3 章；查阅《动手学深度学习》10.3、10.5–10.6。练习：[10_causal_attention.py](exercises/10_causal_attention.py)、[11_multihead_attention.py](exercises/11_multihead_attention.py)。用修改未来 token 的对照验证遮罩。
+4. **P1.4 组装微型 GPT。** 主读《从零构建大模型》第 4 章；练习文件待 P1.3 完成后再创建。
+
+P1 练习与阅读对照（每份文件头也有链接；卡关先读「主读」）：
+
+| 练习 | 主读 | 补充 / API |
+|------|------|------------|
+| [04](exercises/04_text_tokens.py) | 《从零构建大模型》第 1–2 章编码 / [ch02](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02) | [d2l 8.2](https://zh.d2l.ai/chapter_recurrent-neural-networks/text-preprocessing.html)、[8.3](https://zh.d2l.ai/chapter_recurrent-neural-networks/language-models-and-dataset.html) |
+| [05](exercises/05_sliding_windows.py) | 《从零构建大模型》第 2 章采样 / [ch02](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02) | [d2l 8.2](https://zh.d2l.ai/chapter_recurrent-neural-networks/text-preprocessing.html)、[8.3](https://zh.d2l.ai/chapter_recurrent-neural-networks/language-models-and-dataset.html) |
+| [06](exercises/06_tensor_matmul.py) | [d2l 2.1](https://zh.d2l.ai/chapter_preliminaries/ndarray.html)、[2.3](https://zh.d2l.ai/chapter_preliminaries/linear-algebra.html) | 附录 A；[matmul](https://docs.pytorch.org/docs/stable/generated/torch.matmul.html) |
+| [07](exercises/07_linear_module.py) | [d2l 5.1](https://zh.d2l.ai/chapter_deep-learning-computation/model-construction.html)、[5.2](https://zh.d2l.ai/chapter_deep-learning-computation/parameters.html) | [3.1–3.3](https://zh.d2l.ai/chapter_linear-networks/linear-regression.html)；[nn.Linear](https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html) |
+| [08](exercises/08_binary_classification.py) | [d2l 3.4](https://zh.d2l.ai/chapter_linear-networks/softmax-regression.html)、[简洁实现](https://zh.d2l.ai/chapter_linear-networks/softmax-regression-concise.html) | [4.1 MLP](https://zh.d2l.ai/chapter_multilayer-perceptrons/mlp.html)；[CrossEntropyLoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html) |
+| [09](exercises/09_token_embedding.py) | 《从零构建大模型》第 2 章 embedding / [ch02](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02) | [d2l 10.6 位置编码](https://zh.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html)；[Embedding](https://docs.pytorch.org/docs/stable/generated/torch.nn.Embedding.html) |
+| [10](exercises/10_causal_attention.py) | 《从零构建大模型》第 3 章单头+因果 / [ch03](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch03) | [d2l 10.3](https://zh.d2l.ai/chapter_attention-mechanisms/attention-scoring-functions.html)、[10.6](https://zh.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html) |
+| [11](exercises/11_multihead_attention.py) | 《从零构建大模型》第 3 章多头 / [ch03](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch03) | [d2l 10.5](https://zh.d2l.ai/chapter_attention-mechanisms/multi-head-attention.html)；`view`/`transpose` 形状变换 |
 
 验收：
 
@@ -219,8 +241,12 @@ Mac 实践候选为 MLX-LM 的 LoRA 或 QLoRA；具体配置由小规模内存�
 - 2026-10-10：用户补充持有《动手学深度学习（PyTorch 版）》。将其纳入基础补充教材并关联 P0–P2；本次只更新教材与阅读安排，不计作练习完成。当前继续 04_text_tokens.py，按需参考文本预处理与语言模型小节。
 - 2026-10-10：按用户目标重新安排三本教材：主动补齐模型层与分类训练基础，将 P1 拆成四步；P3 引入数据与评测设计，P4 明确工具实验与能力验收，LoRA 实践集中到 P5。仅更新学习安排，未新增或代做后续练习。
 - 2026-12-13：用户完成 04_text_tokens.py：用 enumerate 建双向映射，用列表推导编码，join 解码，切片构造错位样本；助手运行退出码为 0，可还原 hello world，输入/目标各 10 个 token。用户解释目标错位是为了知道对应的下一个 token。随后清理 TODO 与调试打印。
-- 下一步：继续 P1.1，构造固定长度窗口与小批量，检查批次形状；或按安排进入 P1.2 的模型层与分类训练基础。
-- 后续两项：在合适节点复核 P0 的参数与梯度、backward/step、梯度清除三个概念；随后逐项学习批次形状与 P1.2，再进入 embedding 和注意力。概念不熟时读上述指定章节，不重新开启整本书的通读任务。
+- 2026-12-13：创建 05_sliding_windows.py：在字符级编码上练习滑动窗口、固定 context_length、stride 与小批量形状；TODO 尚未补全。
+- 2026-12-13：按用户要求一次创建练习包 06–11（张量乘法、线性层、二分类、embedding、单头因果注意力、多头注意力），便于批量完成；均保留 TODO，不代写实现。
+- 2026-12-13：为 05–11 补充文件头阅读链接，并在 PLAN 增加练习与阅读对照表。
+- 2026-12-13：为 00–04 同样补齐阅读链接与对照表。
+- 下一步：按 05→11 顺序补全并运行；每完成一份可对照文件头验收标准自检，全部通过后再进入 P1.4 组装微型 GPT。
+- 后续：在合适节点复核 P0 的参数与梯度、backward/step、梯度清除；概念不熟时读指定章节，不重新开启整本书通读。
 - 待了解：学习者对导数、Python 类和 PyTorch 的熟悉程度，通过第一份练习及后续代码实践确认。
 
 独立环境的恢复与运行命令（在项目根目录执行）：
@@ -228,7 +254,7 @@ Mac 实践候选为 MLX-LM 的 LoRA 或 QLoRA；具体配置由小规模内存�
 ```bash
 uv venv learning/.venv --python python3
 uv pip install --python learning/.venv/bin/python -r learning/requirements.txt
-learning/.venv/bin/python learning/exercises/04_text_tokens.py
+learning/.venv/bin/python learning/exercises/05_sliding_windows.py
 ```
 
-当前环境已经安装完成，第三条命令运行当前文本练习；回看自动求导时将文件名改为 02_autograd.py。自动求导概念参考 [PyTorch 官方教程](https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html)。
+当前环境已经安装完成。练习包为 `05_sliding_windows.py` … `11_multihead_attention.py`，将文件名换成对应练习即可。自动求导概念参考 [PyTorch 官方教程](https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html)。

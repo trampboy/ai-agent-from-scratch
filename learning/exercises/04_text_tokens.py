@@ -5,6 +5,14 @@
 
 本练习使用字符级编码：一个字符对应一个 token。
 目标：编码后能还原原文，并构造长度相同、错开一个位置的输入和目标。
+
+阅读（卡关时按顺序看）：
+- 主读：《从零构建大模型》第 1 章概览 + 第 2 章文本编码 / 下一 token 样本
+  代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02
+- 补充：《动手学深度学习》8.2 文本预处理、8.3 语言模型（错位输入与目标）
+  https://zh.d2l.ai/chapter_recurrent-neural-networks/text-preprocessing.html
+  https://zh.d2l.ai/chapter_recurrent-neural-networks/language-models-and-dataset.html
+- 说明：此处字符级是教学用；真实 LLM 多用 BPE 等子词，后续再换 tokenizer
 """
 
 

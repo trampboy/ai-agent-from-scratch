@@ -4,6 +4,14 @@
     python3 learning/exercises/01_gradient_descent.py
 
 观察 w 逐渐接近 4、损失逐渐接近 0。
+
+阅读（卡关时按顺序看）：
+- 主读：《动手学深度学习》3.1–3.2 线性回归与从零实现（手写梯度更新）
+  https://zh.d2l.ai/chapter_linear-networks/linear-regression.html
+  https://zh.d2l.ai/chapter_linear-networks/linear-regression-scratch.html
+- 概念：导数与梯度方向见 2.4
+  https://zh.d2l.ai/chapter_preliminaries/calculus.html
+- 题目说明：[00-gradient.md](00-gradient.md)
 """
 
 

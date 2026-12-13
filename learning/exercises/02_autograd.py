@@ -4,6 +4,16 @@
     learning/.venv/bin/python learning/exercises/02_autograd.py
 
 与 01_gradient_descent.py 对照：观察 zero_grad、backward、step 各步前后的变化。
+
+阅读（卡关时按顺序看）：
+- 主读：《动手学深度学习》2.5 自动微分
+  https://zh.d2l.ai/chapter_preliminaries/autograd.html
+- 官方教程：Autograd
+  https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html
+- API：Tensor.backward / Optimizer.zero_grad / Optimizer.step
+  https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html
+  https://docs.pytorch.org/docs/stable/generated/torch.optim.Optimizer.zero_grad.html
+- 对照：同一问题的手写版 [01_gradient_descent.py](01_gradient_descent.py)
 """
 
 import torch
