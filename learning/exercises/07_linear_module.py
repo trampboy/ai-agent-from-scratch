@@ -22,47 +22,39 @@ from torch import nn
 
 class TinyLinear(nn.Module):
     def __init__(self, in_features: int, out_features: int) -> None:
+        # super().__init__() 必须先调用，才能正确注册到 nn.Module
         super().__init__()
-        # TODO 1：创建可学习参数 weight 与 bias。
-        # weight 形状 (out_features, in_features)，bias 形状 (out_features,)。
-        # 用 nn.Parameter(...) 包装，初始化可用 torch.randn / torch.zeros。
-        # 为便于对照，建议：
-        #   self.weight = nn.Parameter(torch.randn(out_features, in_features))
-        #   self.bias = nn.Parameter(torch.zeros(out_features))
-        pass
+        # nn.Parameter 把普通 Tensor 登记为「可学习参数」，会出现在 named_parameters() 里
+        # weight 存成 (out, in)，和 nn.Linear 一致；前向时用 .T 变成 (in, out) 再做 x @ W.T
+        self.weight = nn.Parameter(torch.randn(out_features, in_features))
+        self.bias = nn.Parameter(torch.zeros(out_features))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # TODO 2：返回 x @ weight.T + bias。
-        raise NotImplementedError("请实现 TinyLinear.forward")
+        # 习惯写 model(x)，不要直接调 forward；__call__ 内部会走到这里
+        return x @ self.weight.T + self.bias
 
 
 def main() -> None:
-    torch.manual_seed(0)
-    x = torch.randn(4, 2)
+    torch.manual_seed(0)  # 固定随机种子，方便复现对照
+    x = torch.randn(4, 2)  # 4 个样本，每个 2 维特征
 
-    # TODO 3：实例化 TinyLinear(2, 3)，对 x 做前向，打印输出形状。
     model = TinyLinear(2, 3)
-    # y = ...
-    y = None
-
-    if y is None:
-        print("请完成 TinyLinear 的参数与 forward，并对 x 计算 y。")
-        print("当前 named_parameters：", list(model.named_parameters()))
-        return
+    y = model(x)  # 等价于经 __call__ 调用 forward；期望形状 (4, 3)
 
     print("TinyLinear 输出 shape：", tuple(y.shape))
     print("参数：")
     for name, param in model.named_parameters():
         print(f"  {name}: {tuple(param.shape)}")
 
-    # TODO 4：用 nn.Linear(2, 3) 做对照。
-    # 把官方层的 weight/bias 复制成与 TinyLinear 相同后，比较输出是否接近。
-    # 提示：
-    #   ref = nn.Linear(2, 3)
-    #   with torch.no_grad():
-    #       ref.weight.copy_(model.weight)
-    #       ref.bias.copy_(model.bias)
-    print("TODO 4：请对照 nn.Linear，确认输出一致。")
+    # 官方层对照：先拷成相同参数，再比同一 x 下的输出
+    ref = nn.Linear(2, 3)
+    with torch.no_grad():  # 拷贝参数时不需要记录梯度
+        ref.weight.copy_(model.weight)  # copy_：原地把右边的值写入左边
+        ref.bias.copy_(model.bias)
+
+    y_ref = ref(x)
+    # allclose：允许微小浮点误差；True 说明公式与 nn.Linear 一致
+    print("与 nn.Linear 输出一致：", torch.allclose(y, y_ref))
 
 
 if __name__ == "__main__":
