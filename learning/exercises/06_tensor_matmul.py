@@ -20,7 +20,7 @@ import torch
 def main() -> None:
     torch.manual_seed(0)
 
-    # 三个样本，每个样本 2 维特征。
+    # 三个样本，每个样本 2 维特征 → 形状 (batch=3, in_features=2)
     x = torch.tensor(
         [
             [1.0, 2.0],
@@ -29,7 +29,7 @@ def main() -> None:
         ],
         dtype=torch.float64,
     )
-    # 线性层权重：把 2 维映射到 3 维。
+    # 线性层权重：把 2 维映射到 3 维 → 形状 (in_features=2, out_features=3)
     w = torch.tensor(
         [
             [0.1, 0.2, 0.3],
@@ -37,37 +37,36 @@ def main() -> None:
         ],
         dtype=torch.float64,
     )
+    # 每个输出维一个偏置；形状 (3,)，下面加到 (3, 3) 时会按行广播
     bias = torch.tensor([0.01, 0.02, 0.03], dtype=torch.float64)
 
-    print("x.shape：", tuple(x.shape))
-    print("w.shape：", tuple(w.shape))
-    print("bias.shape：", tuple(bias.shape))
+    print("x.shape：", tuple(x.shape))  # (3, 2)
+    print("w.shape：", tuple(w.shape))  # (2, 3)
+    print("bias.shape：", tuple(bias.shape))  # (3,)
 
-    # TODO 1：打印并确认 x @ w 的形状应为 (3, 3)。
-    # 提示：用 @ 或 torch.matmul。
-    y = None
+    # @ 是矩阵乘：结果 y[i,j] = 左边第 i 行 · 右边第 j 列（对应相乘再相加）
+    # 形状规则：(3, 2) @ (2, 3) → (3, 3)，中间维必须相等
+    y = x @ w  # [[0.9, 1.2, 1.5], [1.9, 2.6, 3.3], [2.9, 4.0, 5.1]]
 
-    if y is None:
-        print("请先完成矩阵乘法 y = x @ w。")
-        return
-
-    print("y = x @ w，shape：", tuple(y.shape))
+    print("y = x @ w，shape：", tuple(y.shape))  # (3, 3)
     print("y：\n", y)
 
-    # TODO 2：加上 bias，得到 logits；利用广播，形状仍为 (3, 3)。
-    logits = None
-
-    if logits is None:
-        print("请完成 logits = y + bias。")
-        return
+    # 广播：bias (3,) 自动加到 y 的每一行，等价于线性层 x @ w + b
+    logits = y + bias  # [[0.91, 1.22, 1.53], ...]
 
     print("logits.shape：", tuple(logits.shape))
     print("logits：\n", logits)
 
-    # TODO 3：对比逐元素乘法。尝试 x * w 会发生什么？
-    # 用 try/except 捕获错误并打印错误类型与简短信息；
-    # 再构造一个与 x 同形状的矩阵做 x * x，打印结果形状。
-    print("TODO 3：请演示 x * w 失败，以及 x * x 成功。")
+    # * 是逐元素乘，要求各维相等或有一边为 1；x (3,2) 与 w (2,3) 对不上会报错
+    try:
+        print(x * w)
+    except Exception as err:
+        # type(err).__name__ 是异常类名；err 本身是简短说明
+        print(type(err).__name__, ":", err)
+
+    # 同形状才能逐元素乘：每位各自平方
+    print("x * x：\n", x * x)
+    print("x * x 的形状：", tuple((x * x).shape))  # (3, 2)
 
 
 if __name__ == "__main__":
