@@ -1,6 +1,6 @@
 # 小模型训练学习计划
 
-路线确认日期：2026-10-05；三本教材学习安排修订日期：2026-10-10。当前阶段：P1.1–P1.3 练习包已就绪（05–11），由学习者按序批量完成；字符级编码样本已通过。P0 基础训练循环代码实践已通过，独立概念解释仍待验收。
+路线确认日期：2026-10-05；三本教材学习安排修订日期：2026-10-10。当前阶段：P1.1–P1.3 练习包已就绪（05–11），由学习者按序批量完成；字符级编码与滑动窗口样本已通过。P0 基础训练循环代码实践已通过，独立概念解释仍待验收。
 
 本计划用于学习模型训练全过程，并逐步把自己训练的小模型接入当前 Agent。主线是自己实现微型 GPT、从随机权重预训练、监督微调和工具调用；完成后，再使用已有的 Qwen 权重做对照实验。GAIA 是后续应用与评测目标，不承诺教学模型能够全面替代当前 DeepSeek 服务。
 
@@ -69,11 +69,11 @@ P0 练习与阅读对照（文件头也有链接）：
 
 ## P1 实现微型 GPT
 
-状态：进行中；[04](exercises/04_text_tokens.py) 已完成。已创建练习包 05–11（窗口/批量 → 张量与线性层 → 分类 → embedding → 因果/多头注意力），TODO 待学习者批量补全。P1.4 组装 GPT 尚未建练习文件。
+状态：进行中；[04](exercises/04_text_tokens.py)、[05](exercises/05_sliding_windows.py) 已完成。已创建练习包 06–11（张量与线性层 → 分类 → embedding → 因果/多头注意力），TODO 待学习者批量补全。P1.4 组装 GPT 尚未建练习文件。
 
 任务：按编号顺序推进；可一次做多份，但每份仍需运行通过并能口头解释。结构先满足本机调试，参数规模在实现时根据词表等配置计算。
 
-1. **P1.1 文本到训练样本。** 主读《从零构建大模型》第 1–2 章；[04](exercises/04_text_tokens.py) 已完成。[05_sliding_windows.py](exercises/05_sliding_windows.py) 练滑动窗口与小批量形状。必要时参考《动手学深度学习》8.2–8.3。
+1. **P1.1 文本到训练样本。** 主读《从零构建大模型》第 1–2 章；[04](exercises/04_text_tokens.py)、[05_sliding_windows.py](exercises/05_sliding_windows.py) 已完成。必要时参考《动手学深度学习》8.2–8.3。
 2. **P1.2 补齐模型层与分类训练基础。** 主读《动手学深度学习》2.1、2.3、3.4、4.1、4.7、5.1–5.2。练习：[06_tensor_matmul.py](exercises/06_tensor_matmul.py)、[07_linear_module.py](exercises/07_linear_module.py)、[08_binary_classification.py](exercises/08_binary_classification.py)、[09_token_embedding.py](exercises/09_token_embedding.py)。CrossEntropyLoss 传入 logits，不要额外 softmax。
 3. **P1.3 实现因果注意力。** 主读《从零构建大模型》第 3 章；查阅《动手学深度学习》10.3、10.5–10.6。练习：[10_causal_attention.py](exercises/10_causal_attention.py)、[11_multihead_attention.py](exercises/11_multihead_attention.py)。用修改未来 token 的对照验证遮罩。
 4. **P1.4 组装微型 GPT。** 主读《从零构建大模型》第 4 章；练习文件待 P1.3 完成后再创建。
@@ -247,7 +247,8 @@ Mac 实践候选为 MLX-LM 的 LoRA 或 QLoRA；具体配置由小规模内存�
 - 2026-12-13：为 00–04 同样补齐阅读链接与对照表。
 - 2026-12-14：按中文版目录把《从零构建大模型》阅读细化到小节（如 2.2/2.3/2.6、3.5/3.6）。
 - 2026-12-14：以本机中文版 epub 为主读并对齐小节标题；GitHub 仅作配套代码；仓库不记录也不提交本地书籍路径。
-- 下一步：按 05→11 顺序补全并运行；每完成一份可对照文件头验收标准自检，全部通过后再进入 P1.4 组装微型 GPT。
+- 2026-12-14：用户完成 05_sliding_windows.py：滑动窗口 + stride 切出错位样本，转 LongTensor，取前 batch_size 行成小批量；助手运行退出码为 0，窗口数 6、形状 (6,4)/(2,4)。清理 TODO，补充 Python/torch 语法注释便于复读。
+- 下一步：按 06→11 顺序补全并运行；每完成一份可对照文件头验收标准自检，全部通过后再进入 P1.4 组装微型 GPT。
 - 后续：在合适节点复核 P0 的参数与梯度、backward/step、梯度清除；概念不熟时读指定章节，不重新开启整本书通读。
 - 待了解：学习者对导数、Python 类和 PyTorch 的熟悉程度，通过第一份练习及后续代码实践确认。
 
