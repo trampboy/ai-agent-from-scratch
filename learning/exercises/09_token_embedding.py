@@ -7,9 +7,13 @@
 再叠加位置 embedding，得到送入 Transformer 的输入。
 
 阅读（卡关时按顺序看）：
-- 主读：《从零构建大模型》第 2 章 token embedding、positional embedding
-  代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02
-- 补充：《动手学深度学习》10.6 自注意力和位置编码（位置信息部分）
+- 主读：本机《从零构建大模型》中文版 epub
+  - 2.1 了解词嵌入
+  - 2.7 创建分词嵌入
+  - 2.8 编码词位置
+  配套代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02
+  可选 bonus：ch02/03_bonus_embedding-vs-matmul
+- 补充：《动手学深度学习》10.6 位置编码部分
   https://zh.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html
 - API：nn.Embedding https://docs.pytorch.org/docs/stable/generated/torch.nn.Embedding.html
 """

@@ -7,12 +7,16 @@
 目标：编码后能还原原文，并构造长度相同、错开一个位置的输入和目标。
 
 阅读（卡关时按顺序看）：
-- 主读：《从零构建大模型》第 1 章概览 + 第 2 章文本编码 / 下一 token 样本
-  代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02
-- 补充：《动手学深度学习》8.2 文本预处理、8.3 语言模型（错位输入与目标）
+- 主读：本机《从零构建大模型》中文版 epub
+  - 第 1 章：整体认识（预训练 / 微调 / 生成）
+  - 2.2 对文本进行分词
+  - 2.3 将分词转换为分词 ID
+  - 错位的「下一 token」样本可结合 2.6 的输入/目标例子理解
+  配套代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02
+- 补充：《动手学深度学习》8.2、8.3
   https://zh.d2l.ai/chapter_recurrent-neural-networks/text-preprocessing.html
   https://zh.d2l.ai/chapter_recurrent-neural-networks/language-models-and-dataset.html
-- 说明：此处字符级是教学用；真实 LLM 多用 BPE 等子词，后续再换 tokenizer
+- 暂缓：2.4 添加特殊上下文分词、2.5 字节对编码（本练习用字符级）
 """
 
 

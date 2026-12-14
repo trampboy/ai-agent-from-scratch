@@ -7,9 +7,11 @@
 但长度固定为 context_length，便于后续按批次送入模型。
 
 阅读（卡关时按顺序看）：
-- 主读：《从零构建大模型》第 2 章「数据采样」/ sliding window、DataLoader 部分
-  代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02
-- 补充：《动手学深度学习》8.2 文本预处理、8.3 语言模型和数据集
+- 主读：本机《从零构建大模型》中文版 epub → **2.6 使用滑动窗口进行数据采样**
+  （context_length / stride、输入与目标错位、组成 batch）
+  配套代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02
+  精简版：ch02/01_main-chapter-code/dataloader.ipynb
+- 补充：《动手学深度学习》8.2、8.3
   https://zh.d2l.ai/chapter_recurrent-neural-networks/text-preprocessing.html
   https://zh.d2l.ai/chapter_recurrent-neural-networks/language-models-and-dataset.html
 - API：torch.tensor 形状 https://docs.pytorch.org/docs/stable/tensors.html

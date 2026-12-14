@@ -7,7 +7,7 @@
 ## 阅读（卡关时按顺序看）
 
 - 主读：《动手学深度学习》[2.4 微积分](https://zh.d2l.ai/chapter_preliminaries/calculus.html)、[2.5 自动微分](https://zh.d2l.ai/chapter_preliminaries/autograd.html)、[3.1–3.3 线性回归](https://zh.d2l.ai/chapter_linear-networks/linear-regression.html)
-- 补充：《从零构建大模型》附录 A（PyTorch 速览）；链式法则不清楚时看 [micrograd](https://github.com/karpathy/micrograd) / Karpathy 配套讲解
+- 补充：本机《从零构建大模型》epub **附录 A**（PyTorch 简介）；链式法则不清楚时看 [micrograd](https://github.com/karpathy/micrograd)
 - 对照代码：[01_gradient_descent.py](01_gradient_descent.py)、[02_autograd.py](02_autograd.py)
 
 ## 模型和数据

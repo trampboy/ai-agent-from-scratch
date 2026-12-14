@@ -7,11 +7,15 @@
 各头算完再拼回 emb_dim，最后过一层输出投影。
 
 阅读（卡关时按顺序看）：
-- 主读：《从零构建大模型》第 3 章多头注意力；先巩固 10_causal_attention.py
-  代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch03
+- 主读：本机《从零构建大模型》中文版 epub → **3.6** 多头注意力
+  - 3.6.1 堆叠多个单头注意力层（直观）
+  - 3.6.2 使用权重拆分实现多头注意力（本练习对应这条）
+  先完成并巩固 10_causal_attention.py（3.4–3.5）
+  配套代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch03
+  精简版：ch03/01_main-chapter-code/multihead-attention.ipynb
 - 补充：《动手学深度学习》10.5 多头注意力
   https://zh.d2l.ai/chapter_attention-mechanisms/multi-head-attention.html
-- 形状提示：重点看 view / transpose 如何在
+- 形状提示：view / transpose 在
   (batch, seq, emb) ↔ (batch, heads, seq, head_dim) 之间转换
   https://docs.pytorch.org/docs/stable/generated/torch.Tensor.view.html
 """

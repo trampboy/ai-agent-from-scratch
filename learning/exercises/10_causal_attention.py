@@ -7,9 +7,11 @@
 最后用「改未来 token 是否影响过去位置」验证 mask 是否生效。
 
 阅读（卡关时按顺序看）：
-- 主读：《从零构建大模型》第 3 章自注意力、因果遮罩（先单头）
-  代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch03
-- 补充：《动手学深度学习》10.3 注意力评分函数、10.6 自注意力
+- 主读：本机《从零构建大模型》中文版 epub 第 3 章（先单头因果）
+  - 3.3–3.4 自注意力与可训练权重（Q/K/V、缩放点积）
+  - 3.5 因果注意力（尤其 3.5.1 应用因果注意力掩码、3.5.3 实现一个紧凑的因果注意力类）
+  配套代码：https://github.com/rasbt/LLMs-from-scratch/tree/main/ch03
+- 补充：《动手学深度学习》10.3、10.6
   https://zh.d2l.ai/chapter_attention-mechanisms/attention-scoring-functions.html
   https://zh.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html
 - API：torch.triu / masked_fill / softmax

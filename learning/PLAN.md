@@ -11,7 +11,7 @@
 - 目的：掌握基本训练技能，理解代码、数据和实验结果。
 - 硬件：本机会话读取为 Apple M5、32GB 统一内存；尚未进行训练速度与内存实测。
 - 成本：优先本机。先用小样本测通流程，遇到明确瓶颈后再估算云训练成本。
-- 教材：已有《动手学深度学习（PyTorch 版）》《从零构建大模型》《动手构建大模型》。2026-10-10 核对三本书的官方在线目录或配套资料；尚未读取用户持有的纸质书正文，章节号如有差异，以标题对应。
+- 教材：已有《动手学深度学习（PyTorch 版）》《从零构建大模型》《动手构建大模型》。《从零构建大模型》以学习者本机持有的中文版 epub 为主读（2026-12-14 已按该书目录核对小节标题）；官方 GitHub 仅作配套代码。章节号如有版本差异，以该 epub 标题为准。不在仓库中记录本地书籍路径。
 - 项目基础：已有 my_agent 教学实现；保持 scratch_agents 参考实现不变。
 - 环境：已发现 uv、Python 3.13.7 和项目 .venv；训练练习使用下述独立环境。MPS 与 MLX 的可用性和性能尚未实测。
 - 2026-10-08 建立独立 learning/.venv，安装 PyTorch 2.14.1、NumPy 2.5.3；CPU 自动求导与 SGD 已验证，未进行 GPU 训练实测。完整依赖版本保存在 learning/requirements.txt。
@@ -31,14 +31,14 @@
 按阶段切换主读教材，每个小任务只指定一份主要阅读材料。先读必要概念，再由学习者实现最小练习、解释结果；验收后再进入下一项。基础知识在进入对应模型部件前主动检查，不能只等代码报错后再补。
 
 - **《动手学深度学习》负责训练基础。** P0 与 P1.2 以它为主读教材：Tensor 与矩阵运算、导数与自动微分、线性模型、分类损失、多层感知机和模型层。P2 再读训练与验证、过拟合和优化器。使用 PyTorch 实现；数学以能解释和修改当前代码为深度要求。
-- **《从零构建大模型》负责模型实现与训练主线。** 先读第 1 章建立预训练、微调和生成的整体认识；P1 按第 2–4 章实现文本处理、注意力和 GPT，P2 按第 5 章训练，P3 按第 7 章做指令微调。附录 A 用于查 PyTorch 用法；第 6 章分类微调作为可选对照，不是问答与工具调用的前置关卡。
+- **《从零构建大模型》负责模型实现与训练主线。** 阅读以本机 epub 为准。先读第 1 章建立预训练、微调和生成的整体认识；P1 按第 2–4 章实现文本处理、注意力和 GPT，P2 按第 5 章训练，P3 按第 7 章做指令微调。附录 A 用于查 PyTorch 用法；第 6 章分类微调作为可选对照，不是问答与工具调用的前置关卡。
 - **《动手构建大模型》负责应用设计与能力验收。** P3 开始选读第 3 章的评测与第 11 章的微调，P4 以第 4 章提示、第 10 章 Agent 为应用参考，P5 读第 11–12 章的 LoRA、部署与优化。将概念用于现有 my_agent；书中框架示例按需参考，具体 API 在实践时重新核对。
 
 总体顺序：训练基础 → 文本样本 → 模型层与分类损失 → 注意力与 GPT → 预训练 → 指令微调 → 工具调用与评测 → 已有权重微调与部署对照。三本书交替服务于同一组练习，不同时从第一页读到最后一页。已完成的代码保留，只对尚未验收的理解补证据。
 
 首轮暂缓《动手学深度学习》的 CNN、完整 RNN/LSTM、机器翻译和 BERT 专题；《动手构建大模型》的整套 LangChain/LlamaIndex 项目、进阶 RAG、多模态和 RLHF；《从零构建大模型》的可选扩展。RAG 在出现外部知识检索需求时再学，强化学习在 SFT 和评测已稳定后再讨论。这些内容不作为本轮训练与 Agent 接入的必修前置。
 
-章节依据：[动手学深度学习官方目录](https://zh.d2l.ai/)、[从零构建大模型官方代码与目录](https://github.com/rasbt/LLMs-from-scratch)、[动手构建大模型原书官方目录](https://towardsai.com/academy/building-llms-for-production/)。配套代码需要运行时再检查依赖兼容性，不直接将三本书的完整依赖装入当前环境。
+章节依据：[动手学深度学习官方目录](https://zh.d2l.ai/)、本机《从零构建大模型》epub + [官方配套代码](https://github.com/rasbt/LLMs-from-scratch)、[动手构建大模型原书官方目录](https://towardsai.com/academy/building-llms-for-production/)。配套代码需要运行时再检查依赖兼容性，不直接将三本书的完整依赖装入当前环境；也不把书籍文件提交进本仓库。
 
 ## P0 理解一次参数更新
 
@@ -82,14 +82,14 @@ P1 练习与阅读对照（每份文件头也有链接；卡关先读「主读�
 
 | 练习 | 主读 | 补充 / API |
 |------|------|------------|
-| [04](exercises/04_text_tokens.py) | 《从零构建大模型》第 1–2 章编码 / [ch02](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02) | [d2l 8.2](https://zh.d2l.ai/chapter_recurrent-neural-networks/text-preprocessing.html)、[8.3](https://zh.d2l.ai/chapter_recurrent-neural-networks/language-models-and-dataset.html) |
-| [05](exercises/05_sliding_windows.py) | 《从零构建大模型》第 2 章采样 / [ch02](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02) | [d2l 8.2](https://zh.d2l.ai/chapter_recurrent-neural-networks/text-preprocessing.html)、[8.3](https://zh.d2l.ai/chapter_recurrent-neural-networks/language-models-and-dataset.html) |
-| [06](exercises/06_tensor_matmul.py) | [d2l 2.1](https://zh.d2l.ai/chapter_preliminaries/ndarray.html)、[2.3](https://zh.d2l.ai/chapter_preliminaries/linear-algebra.html) | 附录 A；[matmul](https://docs.pytorch.org/docs/stable/generated/torch.matmul.html) |
+| [04](exercises/04_text_tokens.py) | 本机 epub：**1 章** + **2.2** 对文本进行分词、**2.3** 将分词转换为分词 ID（错位样本结合 **2.6**） | [d2l 8.2](https://zh.d2l.ai/chapter_recurrent-neural-networks/text-preprocessing.html)、[8.3](https://zh.d2l.ai/chapter_recurrent-neural-networks/language-models-and-dataset.html)；暂缓 2.4/2.5 |
+| [05](exercises/05_sliding_windows.py) | 本机 epub：**2.6** 使用滑动窗口进行数据采样；代码 [ch02](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02) | [d2l 8.2](https://zh.d2l.ai/chapter_recurrent-neural-networks/text-preprocessing.html)、[8.3](https://zh.d2l.ai/chapter_recurrent-neural-networks/language-models-and-dataset.html) |
+| [06](exercises/06_tensor_matmul.py) | [d2l 2.1](https://zh.d2l.ai/chapter_preliminaries/ndarray.html)、[2.3](https://zh.d2l.ai/chapter_preliminaries/linear-algebra.html) | epub **附录 A**；[matmul](https://docs.pytorch.org/docs/stable/generated/torch.matmul.html) |
 | [07](exercises/07_linear_module.py) | [d2l 5.1](https://zh.d2l.ai/chapter_deep-learning-computation/model-construction.html)、[5.2](https://zh.d2l.ai/chapter_deep-learning-computation/parameters.html) | [3.1–3.3](https://zh.d2l.ai/chapter_linear-networks/linear-regression.html)；[nn.Linear](https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html) |
 | [08](exercises/08_binary_classification.py) | [d2l 3.4](https://zh.d2l.ai/chapter_linear-networks/softmax-regression.html)、[简洁实现](https://zh.d2l.ai/chapter_linear-networks/softmax-regression-concise.html) | [4.1 MLP](https://zh.d2l.ai/chapter_multilayer-perceptrons/mlp.html)；[CrossEntropyLoss](https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html) |
-| [09](exercises/09_token_embedding.py) | 《从零构建大模型》第 2 章 embedding / [ch02](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch02) | [d2l 10.6 位置编码](https://zh.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html)；[Embedding](https://docs.pytorch.org/docs/stable/generated/torch.nn.Embedding.html) |
-| [10](exercises/10_causal_attention.py) | 《从零构建大模型》第 3 章单头+因果 / [ch03](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch03) | [d2l 10.3](https://zh.d2l.ai/chapter_attention-mechanisms/attention-scoring-functions.html)、[10.6](https://zh.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html) |
-| [11](exercises/11_multihead_attention.py) | 《从零构建大模型》第 3 章多头 / [ch03](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch03) | [d2l 10.5](https://zh.d2l.ai/chapter_attention-mechanisms/multi-head-attention.html)；`view`/`transpose` 形状变换 |
+| [09](exercises/09_token_embedding.py) | 本机 epub：**2.1** 了解词嵌入、**2.7** 创建分词嵌入、**2.8** 编码词位置 | [d2l 10.6](https://zh.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html)；[Embedding](https://docs.pytorch.org/docs/stable/generated/torch.nn.Embedding.html) |
+| [10](exercises/10_causal_attention.py) | 本机 epub：**3.3–3.4** 自注意力、**3.5** 因果注意力（**3.5.1** 掩码、**3.5.3** 紧凑类） | [d2l 10.3](https://zh.d2l.ai/chapter_attention-mechanisms/attention-scoring-functions.html)、[10.6](https://zh.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html) |
+| [11](exercises/11_multihead_attention.py) | 本机 epub：**3.6** 多头（重点 **3.6.2** 使用权重拆分实现多头注意力） | [d2l 10.5](https://zh.d2l.ai/chapter_attention-mechanisms/multi-head-attention.html)；`view`/`transpose` |
 
 验收：
 
@@ -210,7 +210,7 @@ Mac 实践候选为 MLX-LM 的 LoRA 或 QLoRA；具体配置由小规模内存�
 
 ## 资料
 
-- [从零构建大模型官方代码与目录](https://github.com/rasbt/LLMs-from-scratch)
+- 《从零构建大模型》：本机中文版 epub（主读正文，路径自备）；[官方配套代码](https://github.com/rasbt/LLMs-from-scratch)
 - [动手构建大模型配套资料](https://towardsai.com/book)
 - [动手学深度学习官方中文在线版](https://zh.d2l.ai/)：基础阶段主读教材，阅读和代码示例选择 PyTorch 实现。
 - [Karpathy Neural Networks Zero to Hero](https://github.com/karpathy/nn-zero-to-hero)
@@ -245,6 +245,8 @@ Mac 实践候选为 MLX-LM 的 LoRA 或 QLoRA；具体配置由小规模内存�
 - 2026-12-13：按用户要求一次创建练习包 06–11（张量乘法、线性层、二分类、embedding、单头因果注意力、多头注意力），便于批量完成；均保留 TODO，不代写实现。
 - 2026-12-13：为 05–11 补充文件头阅读链接，并在 PLAN 增加练习与阅读对照表。
 - 2026-12-13：为 00–04 同样补齐阅读链接与对照表。
+- 2026-12-14：按中文版目录把《从零构建大模型》阅读细化到小节（如 2.2/2.3/2.6、3.5/3.6）。
+- 2026-12-14：以本机中文版 epub 为主读并对齐小节标题；GitHub 仅作配套代码；仓库不记录也不提交本地书籍路径。
 - 下一步：按 05→11 顺序补全并运行；每完成一份可对照文件头验收标准自检，全部通过后再进入 P1.4 组装微型 GPT。
 - 后续：在合适节点复核 P0 的参数与梯度、backward/step、梯度清除；概念不熟时读指定章节，不重新开启整本书通读。
 - 待了解：学习者对导数、Python 类和 PyTorch 的熟悉程度，通过第一份练习及后续代码实践确认。

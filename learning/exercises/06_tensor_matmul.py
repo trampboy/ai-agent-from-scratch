@@ -10,7 +10,7 @@
 - 主读：《动手学深度学习》2.1 数据操作、2.3 线性代数（矩阵乘法、广播）
   https://zh.d2l.ai/chapter_preliminaries/ndarray.html
   https://zh.d2l.ai/chapter_preliminaries/linear-algebra.html
-- 查阅：《从零构建大模型》附录 A 的 Tensor / 形状相关小节
+- 查阅：本机《从零构建大模型》中文版 epub **附录 A**（PyTorch / Tensor 形状）
 - API：torch.matmul https://docs.pytorch.org/docs/stable/generated/torch.matmul.html
 """
 
