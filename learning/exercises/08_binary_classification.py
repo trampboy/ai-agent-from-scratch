@@ -40,6 +40,7 @@ def make_toy_data() -> tuple[torch.Tensor, torch.Tensor]:
         ],
         dtype=torch.float32,
     )
+    # dim=0：沿样本维拼接 → (8, 2)；标签前 4 个为 0，后 4 个为 1
     x = torch.cat([class0, class1], dim=0)
     y = torch.tensor([0, 0, 0, 0, 1, 1, 1, 1], dtype=torch.long)
     return x, y
@@ -50,34 +51,40 @@ def main() -> None:
     x, y = make_toy_data()
     print("x.shape：", tuple(x.shape), "y.shape：", tuple(y.shape))
 
-    # TODO 1：定义模型。可用 nn.Sequential(
-    #   nn.Linear(2, 8), nn.ReLU(), nn.Linear(8, 2)
-    # )，最后一维是两类的 logits。
-    model = None
-    if model is None:
-        print("请先定义分类模型。")
-        return
-
-    # TODO 2：定义 loss_fn = nn.CrossEntropyLoss() 与 SGD 优化器。
-    loss_fn = None
-    optimizer = None
-    if loss_fn is None or optimizer is None:
-        print("请定义 CrossEntropyLoss 与优化器。")
-        return
+    # Sequential：按顺序串层；最后一维 2 是两类 logits，不要再加 softmax
+    model = nn.Sequential(
+        nn.Linear(2, 8),
+        nn.ReLU(),
+        nn.Linear(8, 2),
+    )
+    # CrossEntropyLoss 吃 logits + 类别索引；SGD 负责按梯度更新 model.parameters()
+    loss_fn = nn.CrossEntropyLoss()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
 
     num_steps = 200
     for step in range(1, num_steps + 1):
-        # TODO 3：标准训练步：zero_grad → 前向 → loss → backward → step。
-        # logits = model(x)
-        # loss = loss_fn(logits, y)
-        pass
+        # 标准训练步：清梯度 → 前向 → 损失 → 反传 → 更新参数
+        optimizer.zero_grad()
+        logits = model(x)
+        loss = loss_fn(logits, y)
+        loss.backward()
+        optimizer.step()
 
         if step % 50 == 0 or step == 1:
-            # TODO 4：在 no_grad 下用 argmax 得到预测类别，打印 loss 与准确率。
-            print(f"step={step}: 请打印 loss 与 accuracy")
+            # 评估不算梯度；argmax(dim=1) 取每行最大 logit 的类别下标
+            with torch.no_grad():
+                pred = logits.argmax(dim=1)
+                accuracy = (pred == y).float().mean()
+            print(
+                f"step={step}: loss={loss.item():.4f}, "
+                f"accuracy={accuracy.item():.3f}"
+            )
 
-    # TODO 5：训练结束后，打印每个样本的预测类别，并与 y 对照。
-    print("TODO 5：请打印预测结果。")
+    # 训练结束后再前向一次，打印预测与标签对照
+    with torch.no_grad():
+        pred = model(x).argmax(dim=1)
+    print("y：", y.tolist())
+    print("pred：", pred.tolist())
 
 
 if __name__ == "__main__":
