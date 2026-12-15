@@ -63,24 +63,32 @@ def main() -> None:
 
     num_steps = 200
     for step in range(1, num_steps + 1):
-        # 标准训练步：清梯度 → 前向 → 损失 → 反传 → 更新参数
+        # ----- 标准训练步（每步更新一次参数）-----
+        # 1) 清梯度：上一步的 .grad 还在，必须先清零，否则会累加
         optimizer.zero_grad()
+        # 2) 前向：x (8,2) → logits (8,2)，每行是两类的原始分数
         logits = model(x)
+        # 3) 损失：logits 与标签 y 比较，得到标量；越大说明错得越狠
         loss = loss_fn(logits, y)
+        # 4) 反传：从 loss 往回算，给每个参数填上 .grad（该往哪边改）
         loss.backward()
+        # 5) 更新：SGD 执行 参数 -= lr * grad，真正改 weight/bias
         optimizer.step()
 
         if step % 50 == 0 or step == 1:
-            # 评估不算梯度；argmax(dim=1) 取每行最大 logit 的类别下标
+            # 只观察效果，不更新参数，所以包在 no_grad 里
             with torch.no_grad():
+                # argmax(dim=1)：每行取分数最大的列下标 → 预测类别 (8,)
                 pred = logits.argmax(dim=1)
+                # 与真实标签逐个比较，True→1.0，再取平均 = 准确率
                 accuracy = (pred == y).float().mean()
+            # .item() 把单元素 Tensor 转成 Python 数字，方便打印
             print(
                 f"step={step}: loss={loss.item():.4f}, "
                 f"accuracy={accuracy.item():.3f}"
             )
 
-    # 训练结束后再前向一次，打印预测与标签对照
+    # 训练结束后再前向一次，避免复用循环里最后一次的 pred
     with torch.no_grad():
         pred = model(x).argmax(dim=1)
     print("y：", y.tolist())
