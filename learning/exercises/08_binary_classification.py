@@ -85,15 +85,18 @@ def main() -> None:
             # .item() 把单元素 Tensor 转成 Python 数字，方便打印
             print(
                 f"step={step}: loss={loss.item():.4f}, "
-                f"accuracy={accuracy.item():.3f}"
+                f"accuracy={accuracy.item():.3f}, "
+                f"pred={pred}, "
+                f"y={y}"
             )
 
     # 训练结束后再前向一次，避免复用循环里最后一次的 pred
     with torch.no_grad():
-        pred = model(x).argmax(dim=1)
+        logits = model(x)
+        pred = logits.argmax(dim=1)
+    print("logits：", logits.tolist())
     print("y：", y.tolist())
     print("pred：", pred.tolist())
-
 
 if __name__ == "__main__":
     main()
