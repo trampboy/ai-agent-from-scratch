@@ -69,12 +69,12 @@ P0 练习与阅读对照（文件头也有链接）：
 
 ## P1 实现微型 GPT
 
-状态：进行中；[04](exercises/04_text_tokens.py)–[08](exercises/08_binary_classification.py) 已完成。已创建练习包 09–11（embedding → 因果/多头注意力），TODO 待学习者批量补全。P1.4 组装 GPT 尚未建练习文件。
+状态：进行中；[04](exercises/04_text_tokens.py)–[09](exercises/09_token_embedding.py) 已完成。练习包 10–11（因果/多头注意力）TODO 待补全。P1.4 组装 GPT 尚未建练习文件。
 
 任务：按编号顺序推进；可一次做多份，但每份仍需运行通过并能口头解释。结构先满足本机调试，参数规模在实现时根据词表等配置计算。
 
 1. **P1.1 文本到训练样本。** 主读《从零构建大模型》第 1–2 章；[04](exercises/04_text_tokens.py)、[05_sliding_windows.py](exercises/05_sliding_windows.py) 已完成。必要时参考《动手学深度学习》8.2–8.3。
-2. **P1.2 补齐模型层与分类训练基础。** 主读《动手学深度学习》2.1、2.3、3.4、4.1、4.7、5.1–5.2。练习：[06](exercises/06_tensor_matmul.py)–[08](exercises/08_binary_classification.py) 已完成；待做 [09_token_embedding.py](exercises/09_token_embedding.py)。CrossEntropyLoss 传入 logits，不要额外 softmax。
+2. **P1.2 补齐模型层与分类训练基础。** 主读《动手学深度学习》2.1、2.3、3.4、4.1、4.7、5.1–5.2。练习：[06](exercises/06_tensor_matmul.py)–[09_token_embedding.py](exercises/09_token_embedding.py) 已完成。CrossEntropyLoss 传入 logits，不要额外 softmax。
 3. **P1.3 实现因果注意力。** 主读《从零构建大模型》第 3 章；查阅《动手学深度学习》10.3、10.5–10.6。练习：[10_causal_attention.py](exercises/10_causal_attention.py)、[11_multihead_attention.py](exercises/11_multihead_attention.py)。用修改未来 token 的对照验证遮罩。
 4. **P1.4 组装微型 GPT。** 主读《从零构建大模型》第 4 章；练习文件待 P1.3 完成后再创建。
 
