@@ -29,20 +29,29 @@ class CausalSelfAttention(nn.Module):
     def __init__(self, emb_dim: int, context_length: int) -> None:
         super().__init__()
         self.emb_dim = emb_dim
-        # TODO 1：定义 W_query / W_key / W_value，均为 nn.Linear(emb_dim, emb_dim, bias=False)
-        # 以及注册因果遮罩 buffer：
-        #   mask = torch.triu(torch.ones(context_length, context_length), diagonal=1).bool()
-        #   self.register_buffer("mask", mask)
-        pass
+        # 三个无训练投影：同一输入 x 映射成 Q / K / V（无偏置，单头时输出维 = emb_dim）
+        self.W_query = nn.Linear(emb_dim, emb_dim, bias=False)
+        self.W_key = nn.Linear(emb_dim, emb_dim, bias=False)
+        self.W_value = nn.Linear(emb_dim, emb_dim, bias=False)
+        # 上三角 True（不含对角线）=「未来位置」；register_buffer 随模型设备移动，但不算参数
+        mask = torch.triu(torch.ones(context_length, context_length), diagonal=1).bool()
+        self.register_buffer("mask", mask)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # x: (batch, seq, emb_dim)
-        # TODO 2：计算 Q、K、V。
-        # TODO 3：attn_scores = Q @ K.transpose(-2, -1) / sqrt(emb_dim)
-        # TODO 4：用 self.mask 把上三角（未来位置）填成 -inf，再 softmax 得到权重。
-        #         注意 seq 可能短于 context_length，只取 mask[:seq, :seq]。
-        # TODO 5：返回 attn_weights @ V，形状与 x 相同。
-        raise NotImplementedError("请实现 CausalSelfAttention.forward")
+        Q = self.W_query(x)
+        K = self.W_key(x)
+        V = self.W_value(x)
+
+        # 缩放点积：除以 √d，避免维度变大后分数过大、softmax 过尖
+        attn_scores = Q @ K.transpose(-2, -1) / math.sqrt(self.emb_dim)
+
+        # 未来位置填 -inf，softmax 后权重为 0；seq 可能短于 context_length，只切 [:seq, :seq]
+        _, seq, _ = x.shape
+        attn_scores = attn_scores.masked_fill(self.mask[:seq, :seq], float("-inf"))
+        attn_weights = torch.softmax(attn_scores, dim=-1)
+        # 用注意力权重对 V 加权求和，输出形状与 x 相同
+        return attn_weights @ V
 
 
 def main() -> None:
@@ -55,20 +64,15 @@ def main() -> None:
     x = torch.randn(batch_size, seq_len, emb_dim)
     attn = CausalSelfAttention(emb_dim, context_length)
 
-    # TODO 6：前向得到 y，打印 y.shape，应为 (1, 4, 8)。
-    try:
-        y = attn(x)
-    except NotImplementedError as exc:
-        print(exc)
-        return
-
+    y = attn(x)
     print("y.shape：", tuple(y.shape))
 
-    # TODO 7：验证因果性。
-    # 复制 x 得到 x2，只修改最后一个时间步 x2[:, -1, :]；
-    # 比较 y 与 y2 在位置 0..seq_len-2 是否几乎相同（未来不泄漏到过去）。
-    # 提示：torch.allclose(y[:, :-1], y2[:, :-1], atol=1e-5)
-    print("TODO 7：请完成因果遮罩有效性检查。")
+    # 只改最后一个时间步：若因果 mask 生效，过去位置输出应几乎不变
+    x2 = x.clone()
+    x2[:, -1, :] = torch.randn_like(x2[:, -1, :])
+    y2 = attn(x2)
+    ok = torch.allclose(y[:, :-1], y2[:, :-1], atol=1e-5)
+    print("因果遮罩有效：", ok)
 
 
 if __name__ == "__main__":

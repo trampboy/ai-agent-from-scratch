@@ -39,54 +39,40 @@ def main() -> None:
 
     print("token_ids.shape：", tuple(batch_token_ids.shape))
 
-    # TODO 1：创建 token embedding：nn.Embedding(vocab_size, emb_dim)
-    # 并对 batch_token_ids 做前向，得到 token_emb。
-    # 期望形状：(batch, context_length, emb_dim) = (2, 4, 8)
+    # Embedding：按 token ID 查表，不是把 ID 当数值做矩阵乘
+    # weight 形状 (vocab_size, emb_dim) = (10, 8)；查表后 (batch, seq, emb_dim) = (2, 4, 8)
     token_embedding = nn.Embedding(vocab_size, emb_dim)
-    print("token_embedding.weight.shape：", tuple(token_embedding.weight.shape))  # (10, 8)
-    print("token_embedding.weight：\n", token_embedding.weight)  # 真正的查表内容
+    print("token_embedding.weight.shape：", tuple(token_embedding.weight.shape))
+    print("token_embedding.weight：\n", token_embedding.weight)
 
     token_emb = token_embedding(batch_token_ids)
-    print("token_emb: ", token_emb)
-
-    if token_emb is None:
-        print("请完成 token embedding 查表。")
-        return
-
+    print("token_emb：", token_emb)
     print("token_emb.shape：", tuple(token_emb.shape))
 
-    # TODO 2：创建位置 embedding：nn.Embedding(context_length, emb_dim)
-    # 位置索引为 0..context_length-1，形状最终也要能与 token_emb 相加。
-    # 提示：
-    #   positions = torch.arange(context_length)
-    #   pos_emb = pos_embedding(positions)  # (4, 8)
-    #   利用广播：token_emb + pos_emb → (2, 4, 8)
+    # 位置 embedding：每个绝对位置 0..L-1 也有可学习向量，与 token_emb 同维后相加
+    # positions (4,) → pos_emb (4, 8)；广播后 token_emb + pos_emb → (2, 4, 8)
     pos_embedding = nn.Embedding(context_length, emb_dim)
-    print("pos_embedding.weight.shape: ", pos_embedding.weight.shape)
-    print("pos_embedding.weight: \n", pos_embedding.weight)
-    
+    print("pos_embedding.weight.shape：", tuple(pos_embedding.weight.shape))
+    print("pos_embedding.weight：\n", pos_embedding.weight)
+
     positions = torch.arange(context_length)
-    print("positions: ", positions)
-    
+    print("positions：", positions)
+
     pos_emb = pos_embedding(positions)
-    print("pos_emb: ", pos_emb)
+    print("pos_emb：", pos_emb)
 
+    # 同一位置：词义向量 + 位置向量 = Transformer 输入
     x = token_emb + pos_emb
-    print("x: ", x)
-
-    if x is None:
-        print("请完成位置 embedding，并与 token_emb 相加得到 x。")
-        return
-
+    print("x：", x)
     print("x.shape：", tuple(x.shape))
     print("x[0, 0, :4]：", x[0, 0, :4].detach())
 
-    # TODO 3：解释题（打印你的理解即可）：
-    # Embedding 查找与 Linear(vocab_size → emb_dim) 在 one-hot 输入时有何关系？
-    # 为什么训练语言模型时通常用 Embedding 而不是每次构造 one-hot？
-    print("TODO 3：请用几句话写下你的理解。")
-    print("等价性: one-hot*Linear(vocab->emb) 的权重，等价于 Embedding 按 ID 查表")
-    print("为何用 Embedding: 词表大时，one-hot 有希又大，查表只取一行，省内存和算力")
+    # Embedding 查找 ≈ one-hot × Linear(vocab→emb) 的权重行；
+    # 词表大时 one-hot 稀疏又大，查表只取一行，更省内存和算力。
+    print(
+        "理解：one-hot * Linear(vocab→emb) 等价于 Embedding 按 ID 查表；"
+        "训练时用 Embedding 避免构造巨大 one-hot。"
+    )
 
 
 if __name__ == "__main__":
