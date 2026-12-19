@@ -1,6 +1,6 @@
 # 小模型训练学习计划
 
-路线确认日期：2026-10-05；三本教材学习安排修订日期：2026-10-10。当前阶段：P1.1–P1.3 练习包已就绪（05–11），由学习者按序批量完成；已通过至二分类训练（04–08）。P0 基础训练循环代码实践已通过，独立概念解释仍待验收。
+路线确认日期：2026-10-05；三本教材学习安排修订日期：2026-10-10。当前阶段：P1.4 代码实践已通过；[12](exercises/12_layer_norm.py)–[15](exercises/15_gpt_model.py) 已完成。P1.1–P1.3（04–11）已通过。P0 基础训练循环代码实践已通过，独立概念解释仍待验收。P1.2 从线性模型到 nn.Module 的口头验收仍待补。
 
 本计划用于学习模型训练全过程，并逐步把自己训练的小模型接入当前 Agent。主线是自己实现微型 GPT、从随机权重预训练、监督微调和工具调用；完成后，再使用已有的 Qwen 权重做对照实验。GAIA 是后续应用与评测目标，不承诺教学模型能够全面替代当前 DeepSeek 服务。
 
@@ -69,14 +69,14 @@ P0 练习与阅读对照（文件头也有链接）：
 
 ## P1 实现微型 GPT
 
-状态：进行中；[04](exercises/04_text_tokens.py)–[11](exercises/11_multihead_attention.py) 已完成。P1.3 因果/多头注意力代码与口头解释已通过。P1.4 组装 GPT 尚未建练习文件。
+状态：P1.4 代码实践已通过；[04](exercises/04_text_tokens.py)–[15](exercises/15_gpt_model.py) 均已完成。P1.2 口头验收仍待补。
 
 任务：按编号顺序推进；可一次做多份，但每份仍需运行通过并能口头解释。结构先满足本机调试，参数规模在实现时根据词表等配置计算。
 
 1. **P1.1 文本到训练样本。** 主读《从零构建大模型》第 1–2 章；[04](exercises/04_text_tokens.py)、[05_sliding_windows.py](exercises/05_sliding_windows.py) 已完成。必要时参考《动手学深度学习》8.2–8.3。
 2. **P1.2 补齐模型层与分类训练基础。** 主读《动手学深度学习》2.1、2.3、3.4、4.1、4.7、5.1–5.2。练习：[06](exercises/06_tensor_matmul.py)–[09_token_embedding.py](exercises/09_token_embedding.py) 已完成。CrossEntropyLoss 传入 logits，不要额外 softmax。
 3. **P1.3 实现因果注意力。** 主读《从零构建大模型》第 3 章；查阅《动手学深度学习》10.3、10.5–10.6。练习：[10_causal_attention.py](exercises/10_causal_attention.py)、[11_multihead_attention.py](exercises/11_multihead_attention.py) 已完成。用户能说明拆头后缩放维度是 `head_dim`，以及 `transpose(1, 2)` 把形状变为 `(b, num_heads, seq, head_dim)`。
-4. **P1.4 组装微型 GPT。** 主读《从零构建大模型》第 4 章；练习文件待 P1.3 完成后再创建。
+4. **P1.4 组装微型 GPT。** 主读《从零构建大模型》第 4 章。练习：[12_layer_norm.py](exercises/12_layer_norm.py)、[13_feedforward_gelu.py](exercises/13_feedforward_gelu.py)、[14_transformer_block.py](exercises/14_transformer_block.py)、[15_gpt_model.py](exercises/15_gpt_model.py)。先用小配置跑通前向与贪心生成，再统计参数量。
 
 P1 练习与阅读对照（每份文件头也有链接；卡关先读「主读」）：
 
@@ -90,14 +90,18 @@ P1 练习与阅读对照（每份文件头也有链接；卡关先读「主读�
 | [09](exercises/09_token_embedding.py) | 本机 epub：**2.1** 了解词嵌入、**2.7** 创建分词嵌入、**2.8** 编码词位置 | [d2l 10.6](https://zh.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html)；[Embedding](https://docs.pytorch.org/docs/stable/generated/torch.nn.Embedding.html) |
 | [10](exercises/10_causal_attention.py) | 本机 epub：**3.3–3.4** 自注意力、**3.5** 因果注意力（**3.5.1** 掩码、**3.5.3** 紧凑类） | [d2l 10.3](https://zh.d2l.ai/chapter_attention-mechanisms/attention-scoring-functions.html)、[10.6](https://zh.d2l.ai/chapter_attention-mechanisms/self-attention-and-positional-encoding.html) |
 | [11](exercises/11_multihead_attention.py) | 本机 epub：**3.6** 多头（重点 **3.6.2** 使用权重拆分实现多头注意力） | [d2l 10.5](https://zh.d2l.ai/chapter_attention-mechanisms/multi-head-attention.html)；`view`/`transpose` |
+| [12](exercises/12_layer_norm.py) | 本机 epub：**4.1** 编码 LLM 架构、**4.2** 使用层归一化归一化激活函数 | [nn.LayerNorm](https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html) |
+| [13](exercises/13_feedforward_gelu.py) | 本机 epub：**4.3** 实现带有 GELU 激活函数的前馈网络 | [d2l 4.1 MLP](https://zh.d2l.ai/chapter_multilayer-perceptrons/mlp.html) |
+| [14](exercises/14_transformer_block.py) | 本机 epub：**4.4** 添加快捷连接、**4.5** 在 Transformer 块中连接注意力和线性层 | 复用 11–13 |
+| [15](exercises/15_gpt_model.py) | 本机 epub：**4.6** 编码 GPT 模型、**4.7** 生成文本 | 小配置前向、贪心生成、参数量 |
 
 验收：
 
 - [x] 能解释输入 token、目标 token 的错位关系（字符级样本）；各层张量形状留到后续实现时验收。
 - [ ] 能从简单线性模型过渡到 nn.Module、多参数与分类训练，解释 logits、交叉熵和 embedding 的作用。
 - [x] 因果遮罩能阻止当前位置读取后面的 token（10、11 均用修改未来位置对照验证）。
-- [ ] 能执行前向计算和生成，并解释随机权重模型的输出局限。
-- [ ] 能统计参数量并说明主要参数来自哪些层。
+- [x] 能执行前向计算和生成，并解释随机权重模型的输出局限。
+- [x] 能统计参数量并说明主要参数来自哪些层。
 
 
 
@@ -253,7 +257,12 @@ Mac 实践候选为 MLX-LM 的 LoRA 或 QLoRA；具体配置由小规模内存�
 - 2026-12-16：用户完成 08_binary_classification.py：Sequential+CrossEntropy+SGD 训练两类点，loss 下降且准确率到 1，pred 与 y 一致；清理 TODO 并补充训练步/argmax 注释。
 - 2026-12-19：用户完成 10_causal_attention.py 与 11_multihead_attention.py。助手运行退出码均为 0；10 输出 y.shape (1,4,8)、因果遮罩有效 True；11 输出 (2,5,12)、因果遮罩有效 True。11 首轮把缩放写成 √emb_dim，与 √head_dim 参考实现最大绝对差约 0.066；用户改为 √head_dim 后与参考实现 allclose，且 num_heads=1 时与单头+out_proj 一致。
 - 2026-12-19：用户口头说明拆头后 d=head_dim，以及 transpose 把 (b, seq, num_heads, head_dim) 变为 (b, num_heads, seq, head_dim)。P1.3 通过。随后清理 11 的 TODO，并补充拆头、√head_dim、contiguous 与因果检查注释。
-- 下一步：创建并完成 P1.4 微型 GPT 组装练习。
+- 2026-12-19：创建 P1.4 练习包 12–15（LayerNorm、GELU 前馈、Transformer 块、微型 GPT 前向与贪心生成）。TODO 待学习者补全；未完成时应打印「待实现」。阅读小节已按本机 epub 目录核对。
+- 2026-12-19：用户完成 12_layer_norm.py：nn.Parameter 注册 scale/shift，沿最后一维、keepdim=True、unbiased=False 求 mean/var，再做 (x-mean)/sqrt(var+eps) 与 scale*norm+shift。助手用 learning/.venv 运行退出码为 0；输出 shape (2,5,8)，与 nn.LayerNorm allclose 为 True，最大绝对差约 2.38e-7。token 均值 0，总体方差约 0.999988（因 eps 略小于 1）。随后清理 TODO，补充 Parameter、最后一维统计与 eps 注释。
+- 2026-12-19：用户完成 13_feedforward_gelu.py：GELU tanh 近似公式正确，FeedForward 用 Sequential 串 Linear(emb→4*emb)、GELU、Linear(4*emb→emb)。助手用 learning/.venv 运行退出码为 0；GELU 与 FeedForward 输出 shape 均为 (2,5,8)，与 nn.GELU(approximate='tanh') allclose 为 True，最大绝对差 0。中间形状 (2,5,32)，参数量 552。改最后一个位置后前面位置输出不变；单 token 前向与批量中对应位置一致。用户写下「不会，前馈网络只改自己位置的特征」。随后清理 TODO，补充 GELU 公式、升维/降维与位置独立注释。
+- 2026-12-19：用户完成 14_transformer_block.py：独立创建 att、ff、norm1、norm2；forward 按 Pre-LN 做注意力残差再做前馈残差，并返回块输出。首轮漏写 return，block(x) 得到 None；补上 return x 后，助手用 learning/.venv 运行退出码为 0。输入/输出 shape 均为 (2,5,12)，因果检查 True；改最后一个位置后前面位置最大绝对差 0.0，最后位置输出已变化。该配置参数量 1848。用户能说明第二段残差用的是注意力子层之后的 x，以及两个 LayerNorm 不能共用实例。随后清理 TODO，补充 Pre-LN、独立 LayerNorm 与因果检查注释。
+- 2026-12-19：用户完成 15_gpt_model.py：按 cfg 创建 tok_emb、pos_emb、n_layers 个独立 TransformerBlock、final_norm 与无 bias 的 out_head；forward 用 torch.arange(seq) 做位置编码后相加，输出 logits (2,4,32)。generate_greedy 裁剪到 context_size、no_grad 前向、取最后位置 argmax 再拼回；count_parameters 累加 p.numel() 得到 7648，与手算一致。因果检查改为替换最后一个 token ID 后通过。用户手算参数分布，并写下生成结果仍是随机权重下的下一个 token、尚未学习更新权重。助手用 learning/.venv 运行退出码为 0；生成 [[1, 4, 7, 2, 24, 17, 0, 6]]；改最后 token 后前面位置 logits 最大绝对差 0.0。随后清理 TODO 与调试打印，补充 embedding、裁剪上下文与因果检查注释。
+- 下一步：进入 P2。先读《从零构建大模型》第 5 章，并确定训练文本、分词与词表；P1.2 口头验收和 P0 概念复核可在训练循环前后补上。
 - 后续：在合适节点复核 P0 的参数与梯度、backward/step、梯度清除；概念不熟时读指定章节，不重新开启整本书通读。
 - 待了解：学习者对导数、Python 类和 PyTorch 的熟悉程度，通过第一份练习及后续代码实践确认。
 
