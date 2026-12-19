@@ -1,0 +1,37 @@
+This file is an original teaching corpus written for the learning plan.
+It is not an excerpt from a copyrighted book. Character-level pretraining uses this text.
+
+The tiny GPT starts from random weights. It reads tokens and predicts the next token.
+Training loss should fall if the loop, data, and optimizer are wired correctly.
+Validation loss is measured on held-out text that was split before sliding windows.
+
+A later assistant needs letters, digits, and punctuation.
+Tool calls may look like {"name": "calc", "args": {"expr": "12+7"}}.
+Keep spaces, newlines, commas, quotes, braces, brackets, and the characters +-*/=().
+
+学习记录：先实现分词和词表，再划分训练文本与验证文本。
+不要先切窗口再划分，否则相邻窗口可能同时出现在两边。
+预训练只学习下一个 token，不代表模型已经会回答问题。
+固定提示词可以比较训练前和训练后的输出，但不能把流畅片段当成成品答案。
+
+计算器例子：7+5=12，9*3=27，20-8=12。
+JSON 例子：{"question": "2+3", "answer": "5"}。
+路径例子：learning/data/p2_pretrain.txt。
+布尔与空值：true false null。
+
+Alice found a small map on the desk. The map showed a red door, a blue door, and a green door.
+She chose the red door, counted twelve steps, and wrote the result in a notebook.
+The notebook said: if loss goes down on training text but rises on validation text, the model may be memorizing.
+
+Bob trained for thirty short steps, saved a checkpoint, and restored the optimizer state.
+He continued for ten more steps and checked that the recorded step number moved forward.
+Random weights produced scattered characters. After training, the same prompt repeated corpus fragments more often.
+
+中文练习句：今天先跑几十步，记录设备、耗时、token 数和配置。
+如果验证损失不再下降，就先停下来看数据划分，而不是立刻把模型加大。
+工具协议里会出现 user、assistant、tool 这些词，词表需要能编码它们。
+问句例子：什么是验证集？为什么要保存 checkpoint？
+
+Repeat the key constraints so the tiny corpus still has enough tokens for windows:
+split the source text first, then build windows; freeze the tokenizer mapping for later stages;
+do not treat falling training loss as evidence of question answering ability.

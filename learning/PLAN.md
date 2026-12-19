@@ -1,6 +1,6 @@
 # 小模型训练学习计划
 
-路线确认日期：2026-10-05；三本教材学习安排修订日期：2026-10-10。当前阶段：P1.4 代码实践已通过；[12](exercises/12_layer_norm.py)–[15](exercises/15_gpt_model.py) 已完成。P1.1–P1.3（04–11）已通过。P0 基础训练循环代码实践已通过，独立概念解释仍待验收。P1.2 从线性模型到 nn.Module 的口头验收仍待补。
+路线确认日期：2026-10-05；三本教材学习安排修订日期：2026-10-10。当前阶段：P2 进行中；[16](exercises/16_char_tokenizer.py)–[21](exercises/21_decode_and_hparams.py) 已创建，TODO 待补全。P1.4 代码实践已通过。P1.1–P1.3（04–11）已通过。P0 基础训练循环代码实践已通过，独立概念解释仍待验收。P1.2 从线性模型到 nn.Module 的口头验收仍待补。
 
 本计划用于学习模型训练全过程，并逐步把自己训练的小模型接入当前 Agent。主线是自己实现微型 GPT、从随机权重预训练、监督微调和工具调用；完成后，再使用已有的 Qwen 权重做对照实验。GAIA 是后续应用与评测目标，不承诺教学模型能够全面替代当前 DeepSeek 服务。
 
@@ -107,13 +107,26 @@ P1 练习与阅读对照（每份文件头也有链接；卡关先读「主读�
 
 ## P2 从随机权重预训练
 
-状态：未开始。
+状态：进行中；练习包 [16](exercises/16_char_tokenizer.py)–[21](exercises/21_decode_and_hparams.py) 已创建，TODO 待学习者补全。
 
 任务：主读《从零构建大模型》第 5 章，使用来源明确、适合学习实验的少量文本训练 P1 模型。按源文档先划分训练与验证数据，再切分样本，避免重叠文本泄漏。先跑几十步测内存与速度，再决定规模；首个训练实验使用随机初始化权重，书中的已有权重加载部分留到对照阶段。
 
 训练前确定分词器、词表和特殊 token，并检查后续问答与工具协议需要的字符能否编码。P3–P4 沿用相同的 token ID 映射；若确需扩词表，应作为单独的模型修改实验处理，不能直接重建映射后加载原权重。
 
 训练前主读《动手学深度学习》4.4 模型选择、欠拟合和过拟合，结合代码掌握 model.train()/eval() 与不记录梯度的评估。训练中按需读 5.5 保存与加载、11.5 小批量随机梯度下降和 11.10 Adam；11.11 学习率调度与《从零构建大模型》附录 D 放在最小训练循环已验收后。先固定基线，再一次只改一个实验因素。
+
+语料：`learning/data/p2_pretrain.txt`，本仓库自写教学文本，不是书籍摘录。共用模型实现见 `learning/tiny_gpt.py`。实验记录写在 `learning/experiments/p2_pretrain.md`。checkpoint 写到 `learning/checkpoints/`，不提交 Git。
+
+P2 练习与阅读对照：
+
+| 练习 | 主读 | 补充 / API |
+|------|------|------------|
+| [16](exercises/16_char_tokenizer.py) | 复习 **2.2 / 2.3**；特殊 token 对照 **2.4** | 冻结词表，覆盖工具协议字符 |
+| [17](exercises/17_train_val_loader.py) | 本机 epub：**5.1.3** 计算训练集和验证集的损失；窗口对照 **2.6** | [d2l 4.4](https://zh.d2l.ai/chapter_multilayer-perceptrons/underfit-overfit.html)；DataLoader |
+| [18](exercises/18_lm_loss_eval.py) | 本机 epub：**5.1.1–5.1.3** 生成、损失、训练/验证损失 | CrossEntropyLoss；train/eval |
+| [19](exercises/19_pretrain_loop.py) | 本机 epub：**5.2** 训练大语言模型 | [Adam](https://zh.d2l.ai/chapter_optimization/adam.html)；先跑几十步 |
+| [20](exercises/20_checkpoint.py) | 本机 epub：**5.4** 使用 PyTorch 加载和保存模型权重；**5.5** 只了解不作业 | [d2l 5.5](https://zh.d2l.ai/chapter_deep-learning-computation/read-write.html) |
+| [21](exercises/21_decode_and_hparams.py) | 本机 epub：**5.3** 控制随机性的解码策略 | 一次只改 lr 或 context_length |
 
 验收：
 
@@ -262,7 +275,8 @@ Mac 实践候选为 MLX-LM 的 LoRA 或 QLoRA；具体配置由小规模内存�
 - 2026-12-19：用户完成 13_feedforward_gelu.py：GELU tanh 近似公式正确，FeedForward 用 Sequential 串 Linear(emb→4*emb)、GELU、Linear(4*emb→emb)。助手用 learning/.venv 运行退出码为 0；GELU 与 FeedForward 输出 shape 均为 (2,5,8)，与 nn.GELU(approximate='tanh') allclose 为 True，最大绝对差 0。中间形状 (2,5,32)，参数量 552。改最后一个位置后前面位置输出不变；单 token 前向与批量中对应位置一致。用户写下「不会，前馈网络只改自己位置的特征」。随后清理 TODO，补充 GELU 公式、升维/降维与位置独立注释。
 - 2026-12-19：用户完成 14_transformer_block.py：独立创建 att、ff、norm1、norm2；forward 按 Pre-LN 做注意力残差再做前馈残差，并返回块输出。首轮漏写 return，block(x) 得到 None；补上 return x 后，助手用 learning/.venv 运行退出码为 0。输入/输出 shape 均为 (2,5,12)，因果检查 True；改最后一个位置后前面位置最大绝对差 0.0，最后位置输出已变化。该配置参数量 1848。用户能说明第二段残差用的是注意力子层之后的 x，以及两个 LayerNorm 不能共用实例。随后清理 TODO，补充 Pre-LN、独立 LayerNorm 与因果检查注释。
 - 2026-12-19：用户完成 15_gpt_model.py：按 cfg 创建 tok_emb、pos_emb、n_layers 个独立 TransformerBlock、final_norm 与无 bias 的 out_head；forward 用 torch.arange(seq) 做位置编码后相加，输出 logits (2,4,32)。generate_greedy 裁剪到 context_size、no_grad 前向、取最后位置 argmax 再拼回；count_parameters 累加 p.numel() 得到 7648，与手算一致。因果检查改为替换最后一个 token ID 后通过。用户手算参数分布，并写下生成结果仍是随机权重下的下一个 token、尚未学习更新权重。助手用 learning/.venv 运行退出码为 0；生成 [[1, 4, 7, 2, 24, 17, 0, 6]]；改最后 token 后前面位置 logits 最大绝对差 0.0。随后清理 TODO 与调试打印，补充 embedding、裁剪上下文与因果检查注释。
-- 下一步：进入 P2。先读《从零构建大模型》第 5 章，并确定训练文本、分词与词表；P1.2 口头验收和 P0 概念复核可在训练循环前后补上。
+- 2026-12-19：创建 P2 练习包 16–21（字符级词表、训练/验证划分、语言模型损失、最小预训练循环、checkpoint、温度采样与超参数对照）。语料为自写教学文本 learning/data/p2_pretrain.txt。未完成时应打印「待实现」。第 5 章中文小节标题已按公开目录核对。
+- 下一步：完成 16_char_tokenizer.py，固定词表后再做 17；P1.2 口头验收和 P0 概念复核可在训练循环前后补上。
 - 后续：在合适节点复核 P0 的参数与梯度、backward/step、梯度清除；概念不熟时读指定章节，不重新开启整本书通读。
 - 待了解：学习者对导数、Python 类和 PyTorch 的熟悉程度，通过第一份练习及后续代码实践确认。
 
@@ -274,4 +288,4 @@ uv pip install --python learning/.venv/bin/python -r learning/requirements.txt
 learning/.venv/bin/python learning/exercises/05_sliding_windows.py
 ```
 
-当前环境已经安装完成。练习包为 `05_sliding_windows.py` … `11_multihead_attention.py`，将文件名换成对应练习即可。自动求导概念参考 [PyTorch 官方教程](https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html)。
+当前环境已经安装完成。练习包为 `05_sliding_windows.py` … `21_decode_and_hparams.py`，将文件名换成对应练习即可。自动求导概念参考 [PyTorch 官方教程](https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html)。

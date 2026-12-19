@@ -9,6 +9,9 @@ wheels/
 # Virtual environments
 .venv
 
+# Local training artifacts
+learning/checkpoints/
+
 # Environment variables
 .env
 
