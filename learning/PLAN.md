@@ -69,13 +69,13 @@ P0 练习与阅读对照（文件头也有链接）：
 
 ## P1 实现微型 GPT
 
-状态：进行中；[04](exercises/04_text_tokens.py)–[09](exercises/09_token_embedding.py) 已完成。练习包 10–11（因果/多头注意力）TODO 待补全。P1.4 组装 GPT 尚未建练习文件。
+状态：进行中；[04](exercises/04_text_tokens.py)–[11](exercises/11_multihead_attention.py) 已完成。P1.3 因果/多头注意力代码与口头解释已通过。P1.4 组装 GPT 尚未建练习文件。
 
 任务：按编号顺序推进；可一次做多份，但每份仍需运行通过并能口头解释。结构先满足本机调试，参数规模在实现时根据词表等配置计算。
 
 1. **P1.1 文本到训练样本。** 主读《从零构建大模型》第 1–2 章；[04](exercises/04_text_tokens.py)、[05_sliding_windows.py](exercises/05_sliding_windows.py) 已完成。必要时参考《动手学深度学习》8.2–8.3。
 2. **P1.2 补齐模型层与分类训练基础。** 主读《动手学深度学习》2.1、2.3、3.4、4.1、4.7、5.1–5.2。练习：[06](exercises/06_tensor_matmul.py)–[09_token_embedding.py](exercises/09_token_embedding.py) 已完成。CrossEntropyLoss 传入 logits，不要额外 softmax。
-3. **P1.3 实现因果注意力。** 主读《从零构建大模型》第 3 章；查阅《动手学深度学习》10.3、10.5–10.6。练习：[10_causal_attention.py](exercises/10_causal_attention.py)、[11_multihead_attention.py](exercises/11_multihead_attention.py)。用修改未来 token 的对照验证遮罩。
+3. **P1.3 实现因果注意力。** 主读《从零构建大模型》第 3 章；查阅《动手学深度学习》10.3、10.5–10.6。练习：[10_causal_attention.py](exercises/10_causal_attention.py)、[11_multihead_attention.py](exercises/11_multihead_attention.py) 已完成。用户能说明拆头后缩放维度是 `head_dim`，以及 `transpose(1, 2)` 把形状变为 `(b, num_heads, seq, head_dim)`。
 4. **P1.4 组装微型 GPT。** 主读《从零构建大模型》第 4 章；练习文件待 P1.3 完成后再创建。
 
 P1 练习与阅读对照（每份文件头也有链接；卡关先读「主读」）：
@@ -95,7 +95,7 @@ P1 练习与阅读对照（每份文件头也有链接；卡关先读「主读�
 
 - [x] 能解释输入 token、目标 token 的错位关系（字符级样本）；各层张量形状留到后续实现时验收。
 - [ ] 能从简单线性模型过渡到 nn.Module、多参数与分类训练，解释 logits、交叉熵和 embedding 的作用。
-- [ ] 因果遮罩能阻止当前位置读取后面的 token。
+- [x] 因果遮罩能阻止当前位置读取后面的 token（10、11 均用修改未来位置对照验证）。
 - [ ] 能执行前向计算和生成，并解释随机权重模型的输出局限。
 - [ ] 能统计参数量并说明主要参数来自哪些层。
 
@@ -251,7 +251,9 @@ Mac 实践候选为 MLX-LM 的 LoRA 或 QLoRA；具体配置由小规模内存�
 - 2026-12-14：用户完成 06_tensor_matmul.py：手算确认 (3,2)@(2,3)=(3,3)，广播加 bias，try/except 演示 x*w 形状不匹配与 x*x 逐元素乘；助手运行退出码为 0。清理 TODO 并补充 @/* /广播注释。
 - 2026-12-14：用户完成 07_linear_module.py：nn.Parameter 注册 weight/bias，forward 为 x@W.T+b，copy_ 对齐 nn.Linear 后 allclose 为 True；清理调试打印与 TODO，补充 Module/Parameter 注释。
 - 2026-12-16：用户完成 08_binary_classification.py：Sequential+CrossEntropy+SGD 训练两类点，loss 下降且准确率到 1，pred 与 y 一致；清理 TODO 并补充训练步/argmax 注释。
-- 下一步：按 09→11 顺序补全并运行；每完成一份可对照文件头验收标准自检，全部通过后再进入 P1.4 组装微型 GPT。
+- 2026-12-19：用户完成 10_causal_attention.py 与 11_multihead_attention.py。助手运行退出码均为 0；10 输出 y.shape (1,4,8)、因果遮罩有效 True；11 输出 (2,5,12)、因果遮罩有效 True。11 首轮把缩放写成 √emb_dim，与 √head_dim 参考实现最大绝对差约 0.066；用户改为 √head_dim 后与参考实现 allclose，且 num_heads=1 时与单头+out_proj 一致。
+- 2026-12-19：用户口头说明拆头后 d=head_dim，以及 transpose 把 (b, seq, num_heads, head_dim) 变为 (b, num_heads, seq, head_dim)。P1.3 通过。随后清理 11 的 TODO，并补充拆头、√head_dim、contiguous 与因果检查注释。
+- 下一步：创建并完成 P1.4 微型 GPT 组装练习。
 - 后续：在合适节点复核 P0 的参数与梯度、backward/step、梯度清除；概念不熟时读指定章节，不重新开启整本书通读。
 - 待了解：学习者对导数、Python 类和 PyTorch 的熟悉程度，通过第一份练习及后续代码实践确认。
 

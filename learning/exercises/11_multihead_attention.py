@@ -29,31 +29,47 @@ from torch import nn
 class MultiHeadCausalAttention(nn.Module):
     def __init__(self, emb_dim: int, context_length: int, num_heads: int) -> None:
         super().__init__()
+        # 总维度必须能均分到各个头，否则最后无法拼回 emb_dim
         assert emb_dim % num_heads == 0
         self.emb_dim = emb_dim
         self.num_heads = num_heads
         self.head_dim = emb_dim // num_heads
 
-        # TODO 1：定义 W_query / W_key / W_value / out_proj。
-        # 前三个：nn.Linear(emb_dim, emb_dim, bias=False)
-        # out_proj：nn.Linear(emb_dim, emb_dim)
-        # 注册与 10_causal_attention 相同的上三角 bool mask。
-        pass
+        # 一次投影到 emb_dim，再在 forward 里拆成 num_heads 个头（对应教材 3.6.2）
+        # Q/K/V 无偏置，与 10_causal_attention 一致
+        self.W_query = nn.Linear(emb_dim, emb_dim, bias=False)
+        self.W_key = nn.Linear(emb_dim, emb_dim, bias=False)
+        self.W_value = nn.Linear(emb_dim, emb_dim, bias=False)
+        # 各头拼回后做输出投影，混合不同头的信息
+        self.out_proj = nn.Linear(emb_dim, emb_dim)
+        # 上三角 True（不含对角线）=「未来位置」；register_buffer 随模型设备移动，但不算参数
+        mask = torch.triu(torch.ones(context_length, context_length), diagonal=1).bool()
+        self.register_buffer("mask", mask)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # x: (b, seq, emb_dim)
         b, seq, _ = x.shape
 
-        # TODO 2：计算 Q、K、V，再 reshape/transpose 成
-        #   (b, num_heads, seq, head_dim)
-        # 提示：view(b, seq, num_heads, head_dim).transpose(1, 2)
+        # 线性映射后形状仍是 (b, seq, emb_dim)
+        # view 拆成 (b, seq, num_heads, head_dim)
+        # transpose(1, 2) 换成 (b, num_heads, seq, head_dim)，让每个头单独对整段序列做注意力
+        Q = self.W_query(x).view(b, seq, self.num_heads, self.head_dim).transpose(1, 2)
+        K = self.W_key(x).view(b, seq, self.num_heads, self.head_dim).transpose(1, 2)
+        V = self.W_value(x).view(b, seq, self.num_heads, self.head_dim).transpose(1, 2)
 
-        # TODO 3：每个头做缩放点积；mask 后 softmax；乘 V。
-        # scores 形状：(b, num_heads, seq, seq)
+        # 每个头内部做缩放点积；拆头后 d = head_dim，所以除以 √head_dim
+        # scores: (b, num_heads, seq, seq)
+        attn_scores = Q @ K.transpose(-2, -1) / math.sqrt(self.head_dim)
+        # seq 可能短于 context_length，只切 [:seq, :seq]；未来位置填 -inf，softmax 后权重为 0
+        attn_scores = attn_scores.masked_fill(self.mask[:seq, :seq], float("-inf"))
+        attn_weights = torch.softmax(attn_scores, dim=-1)
+        # 每个头用自己的权重对 V 加权： (b, num_heads, seq, head_dim)
+        context = attn_weights @ V
 
-        # TODO 4：把多头结果 transpose + contiguous + view 回 (b, seq, emb_dim)，
-        # 再经过 out_proj 返回。
-        raise NotImplementedError("请实现 MultiHeadCausalAttention.forward")
+        # transpose 回到 (b, seq, num_heads, head_dim)
+        # transpose 后内存可能不连续，contiguous() 后再 view 才能安全拼回 (b, seq, emb_dim)
+        context = context.transpose(1, 2).contiguous().view(b, seq, self.emb_dim)
+        return self.out_proj(context)
 
 
 def main() -> None:
@@ -61,18 +77,17 @@ def main() -> None:
     x = torch.randn(2, 5, 12)
     model = MultiHeadCausalAttention(emb_dim=12, context_length=8, num_heads=3)
 
-    try:
-        y = model(x)
-    except (NotImplementedError, AttributeError) as exc:
-        print("待实现：", exc)
-        return
-
+    y = model(x)
     print("输入 shape：", tuple(x.shape))
     print("输出 shape：", tuple(y.shape))
     assert y.shape == x.shape
 
-    # TODO 5：与单头练习类似，改最后一个位置，检查前面位置输出几乎不变。
-    print("TODO 5：请做因果性检查，并打印是否通过。")
+    # 只改最后一个时间步：若因果 mask 生效，过去位置输出应几乎不变
+    x2 = x.clone()
+    x2[:, -1, :] = torch.randn_like(x2[:, -1, :])
+    y2 = model(x2)
+    ok = torch.allclose(y[:, :-1], y2[:, :-1], atol=1e-5)
+    print("因果遮罩有效：", ok)
 
 
 if __name__ == "__main__":
