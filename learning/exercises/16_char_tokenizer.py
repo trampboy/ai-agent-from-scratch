@@ -31,23 +31,39 @@ from p2_common import EOT_TOKEN, REQUIRED_CHARS, SPECIAL_TOKENS, UNK_TOKEN, load
 
 class CharTokenizer:
     def __init__(self, text: str) -> None:
-        # TODO 1：建立词表。
-        # 顺序建议：先放 SPECIAL_TOKENS，再放 sorted(set(text) | set(REQUIRED_CHARS))。
-        # 用 enumerate 得到 char_to_id / id_to_char。
-        # 记下 unk_id、eot_id。
-        raise NotImplementedError("请实现 CharTokenizer.__init__")
+        # 特殊 token 是整词，放在词表最前；其余字符取语料与必备字符的并集后排序
+        self.chars = list(SPECIAL_TOKENS) + sorted(set(text) | set(REQUIRED_CHARS))
+        self.char_to_id = {}
+        self.id_to_char = {}
+        for i, ch in enumerate(self.chars):
+            self.char_to_id[ch] = i
+            self.id_to_char[i] = ch
+        self.unk_id = self.char_to_id[UNK_TOKEN]
+        self.eot_id = self.char_to_id[EOT_TOKEN]
 
     @property
     def vocab_size(self) -> int:
-        raise NotImplementedError("请实现 CharTokenizer.vocab_size")
+        return len(self.char_to_id)
 
     def encode(self, text: str) -> list[int]:
-        # TODO 2：逐字符查表；词表中没有的字符写成 unk_id。
-        raise NotImplementedError("请实现 CharTokenizer.encode")
+        # 先用 in 判断字符是否在词表中；[] 在键不存在时会直接 KeyError
+        token_ids = []
+        for ch in text:
+            if ch in self.char_to_id:
+                token_ids.append(self.char_to_id[ch])
+            else:
+                token_ids.append(self.unk_id)
+        return token_ids
 
     def decode(self, token_ids: list[int]) -> str:
-        # TODO 3：把 ID 还原成字符串。特殊 token 可原样拼回，便于检查。
-        raise NotImplementedError("请实现 CharTokenizer.decode")
+        # 特殊 token 原样拼回，便于检查
+        text = ""
+        for token_id in token_ids:
+            if token_id in self.id_to_char:
+                text = text + self.id_to_char[token_id]
+            else:
+                text = text + str(token_id)
+        return text
 
 
 def main() -> None:
@@ -82,8 +98,8 @@ def main() -> None:
     assert protocol_back == protocol
     print("工具协议示例可编码：", True)
 
-    # TODO 4：用几句话写下：为什么 P3–P4 必须沿用这套 token ID，而不能重建词表后直接加载旧权重。
-    print("TODO 4：请解释词表映射为什么要冻结。")
+    # embedding 的每一行、输出头的每一列都按这套 ID 对齐；重建词表会让旧权重对错字符
+    print("因为词和 ID 是一一对应的关系，如果换了词表，旧权重就没用了")
 
 
 if __name__ == "__main__":
