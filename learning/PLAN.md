@@ -1,6 +1,6 @@
 # 小模型训练学习计划
 
-路线确认日期：2026-10-05；三本教材学习安排修订日期：2026-10-10。当前阶段：P2 进行中；[16](exercises/16_char_tokenizer.py) 代码已通过，[17](exercises/17_train_val_loader.py)–[21](exercises/21_decode_and_hparams.py) 待补全。P1.4 代码实践已通过。P1.1–P1.3（04–11）已通过。P0 基础训练循环代码实践已通过，独立概念解释仍待验收。P1.2 从线性模型到 nn.Module 的口头验收仍待补。
+路线确认日期：2026-10-05；三本教材学习安排修订日期：2026-10-10。当前阶段：P2 进行中；[16](exercises/16_char_tokenizer.py)–[17](exercises/17_train_val_loader.py) 代码已通过，[18](exercises/18_lm_loss_eval.py)–[21](exercises/21_decode_and_hparams.py) 待补全。P1.4 代码实践已通过。P1.1–P1.3（04–11）已通过。P0 基础训练循环代码实践已通过，独立概念解释仍待验收。P1.2 从线性模型到 nn.Module 的口头验收仍待补。
 
 本计划用于学习模型训练全过程，并逐步把自己训练的小模型接入当前 Agent。主线是自己实现微型 GPT、从随机权重预训练、监督微调和工具调用；完成后，再使用已有的 Qwen 权重做对照实验。GAIA 是后续应用与评测目标，不承诺教学模型能够全面替代当前 DeepSeek 服务。
 
@@ -107,7 +107,7 @@ P1 练习与阅读对照（每份文件头也有链接；卡关先读「主读�
 
 ## P2 从随机权重预训练
 
-状态：进行中；[16](exercises/16_char_tokenizer.py) 代码实践已通过。[17](exercises/17_train_val_loader.py)–[21](exercises/21_decode_and_hparams.py) TODO 待补全。
+状态：进行中；[16](exercises/16_char_tokenizer.py)–[17](exercises/17_train_val_loader.py) 代码实践已通过。[18](exercises/18_lm_loss_eval.py)–[21](exercises/21_decode_and_hparams.py) TODO 待补全。
 
 任务：主读《从零构建大模型》第 5 章，使用来源明确、适合学习实验的少量文本训练 P1 模型。按源文档先划分训练与验证数据，再切分样本，避免重叠文本泄漏。先跑几十步测内存与速度，再决定规模；首个训练实验使用随机初始化权重，书中的已有权重加载部分留到对照阶段。
 
@@ -277,7 +277,8 @@ Mac 实践候选为 MLX-LM 的 LoRA 或 QLoRA；具体配置由小规模内存�
 - 2026-12-19：用户完成 15_gpt_model.py：按 cfg 创建 tok_emb、pos_emb、n_layers 个独立 TransformerBlock、final_norm 与无 bias 的 out_head；forward 用 torch.arange(seq) 做位置编码后相加，输出 logits (2,4,32)。generate_greedy 裁剪到 context_size、no_grad 前向、取最后位置 argmax 再拼回；count_parameters 累加 p.numel() 得到 7648，与手算一致。因果检查改为替换最后一个 token ID 后通过。用户手算参数分布，并写下生成结果仍是随机权重下的下一个 token、尚未学习更新权重。助手用 learning/.venv 运行退出码为 0；生成 [[1, 4, 7, 2, 24, 17, 0, 6]]；改最后 token 后前面位置 logits 最大绝对差 0.0。随后清理 TODO 与调试打印，补充 embedding、裁剪上下文与因果检查注释。
 - 2026-12-19：创建 P2 练习包 16–21（字符级词表、训练/验证划分、语言模型损失、最小预训练循环、checkpoint、温度采样与超参数对照）。语料为自写教学文本 learning/data/p2_pretrain.txt。未完成时应打印「待实现」。第 5 章中文小节标题已按公开目录核对。
 - 2026-12-19：用户完成 16_char_tokenizer.py：特殊 token 置顶，语料与必备字符取并集后排序建表；encode 用 in 判断，未知字符写入 unk_id。助手用 learning/.venv 运行退出码为 0；语料 1870 字，词表 642，原文可还原，🙂 编码为 unk，工具协议示例可编码。与参考词表及编码一致。用户写下词和 ID 一一对应，换词表后旧权重不能直接用。随后清理 TODO，补充并集、特殊 token 与 in 查表注释。
-- 下一步：完成 17_train_val_loader.py，先划分训练/验证文本再切窗口；P1.2 口头验收和 P0 概念复核可在训练循环前后补上。
+- 2026-12-20：用户完成 17_train_val_loader.py：按 0.9 先切训练/验证文本，再分别滑动窗口并转 LongTensor；Dataset 返回样本数与单条窗口，DataLoader 按 batch_size 组批。助手用 learning/.venv 运行退出码为 0；训练/验证文本 1683/187，窗口 (104,32)/(10,32)，训练 batch (4,32)，验证 batch 数 3；第一条验证窗口来自验证文本。用户写下先切窗再划分会让两边共享字符，验证集不再是未见文本。随后清理 TODO 与调试打印，补充先划分、窗口切片与 DataLoader 注释。
+- 下一步：完成 18_lm_loss_eval.py，计算语言模型交叉熵以及训练/验证损失；P1.2 口头验收和 P0 概念复核可在训练循环前后补上。
 - 后续：在合适节点复核 P0 的参数与梯度、backward/step、梯度清除；概念不熟时读指定章节，不重新开启整本书通读。
 - 待了解：学习者对导数、Python 类和 PyTorch 的熟悉程度，通过第一份练习及后续代码实践确认。
 

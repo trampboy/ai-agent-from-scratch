@@ -33,9 +33,9 @@ from p2_common import CharTokenizer, load_pretrain_text
 
 
 def split_text(text: str, train_ratio: float = 0.9) -> tuple[str, str]:
-    # TODO 1：按字符下标切分。前 train_ratio 为训练文本，其余为验证文本。
-    # 不要打乱字符顺序。
-    raise NotImplementedError("请实现 split_text")
+    # 按字符下标切开，保持原文顺序；int() 把比例乘法的浮点结果变成切片下标
+    train_index = int(len(text) * train_ratio)
+    return text[:train_index], text[train_index:]
 
 
 def make_windows(
@@ -43,9 +43,17 @@ def make_windows(
     context_length: int,
     stride: int,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    # TODO 2：与 05 相同：输入窗口长度 context_length，目标右移 1。
-    # 返回 LongTensor，形状都是 (窗口数, context_length)。
-    raise NotImplementedError("请实现 make_windows")
+    # 与 05 相同：输入窗口长度 context_length，目标右移 1
+    input_chunks: list[list[int]] = []
+    target_chunks: list[list[int]] = []
+    start = 0
+    while start + context_length < len(token_ids):
+        input_chunks.append(token_ids[start: start + context_length])
+        target_chunks.append(token_ids[start + 1: start + context_length+1])
+        start = start + stride
+    inputs = torch.tensor(input_chunks, dtype=torch.long)
+    targets = torch.tensor(target_chunks, dtype=torch.long)
+    return inputs, targets
 
 
 class TokenWindowDataset(Dataset):
@@ -54,12 +62,11 @@ class TokenWindowDataset(Dataset):
         self.targets = targets
 
     def __len__(self) -> int:
-        # TODO 3：返回样本数。
-        raise NotImplementedError("请实现 TokenWindowDataset.__len__")
+        # 外层长度就是窗口数
+        return len(self.inputs)
 
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
-        # TODO 4：返回第 index 条输入和目标。
-        raise NotImplementedError("请实现 TokenWindowDataset.__getitem__")
+        return self.inputs[index], self.targets[index]
 
 
 def make_dataloader(
@@ -68,8 +75,9 @@ def make_dataloader(
     batch_size: int,
     shuffle: bool,
 ) -> DataLoader:
-    # TODO 5：用 TokenWindowDataset 构造 DataLoader。
-    raise NotImplementedError("请实现 make_dataloader")
+    # Dataset 按编号取单条样本；DataLoader 负责组 batch，以及是否打乱
+    dataset = TokenWindowDataset(inputs=inputs, targets=targets)
+    return DataLoader(dataset=dataset, batch_size=batch_size, shuffle=shuffle)
 
 
 def main() -> None:
@@ -109,8 +117,8 @@ def main() -> None:
 
     print("验证 batch 数：", len(val_loader))
 
-    # TODO 6：用几句话写下：为什么必须先划分文本再切窗口。
-    print("TODO 6：请解释先划分再切窗的原因。")
+    # 先切窗再划分时，相邻重叠窗口可能分别进入训练集和验证集
+    print("如果先切窗再划分，则训练集和验证集就可能存在共享字符，验证集就不再是没见过的文本了")
 
 
 if __name__ == "__main__":
