@@ -26,6 +26,7 @@ from pathlib import Path
 
 import torch
 from torch.utils.data import DataLoader, Dataset
+from torch import nn
 
 LEARNING_DIR = Path(__file__).resolve().parents[1]
 if str(LEARNING_DIR) not in sys.path:
@@ -36,6 +37,7 @@ from tiny_gpt import GPTModel, generate_greedy
 
 
 def split_text(text: str, train_ratio: float = 0.9) -> tuple[str, str]:
+    # 按字符下标切开，保持原文顺序；先划分再切窗，避免两边共享重叠窗口
     cut = int(len(text) * train_ratio)
     return text[:cut], text[cut:]
 
@@ -49,6 +51,7 @@ def make_windows(
     targets: list[list[int]] = []
     start = 0
     while start + context_length < len(token_ids):
+        # 输入窗口长度 context_length；目标是同一段内容整体右移 1
         inputs.append(token_ids[start : start + context_length])
         targets.append(token_ids[start + 1 : start + context_length + 1])
         start += stride
@@ -67,6 +70,7 @@ class TokenWindowDataset(Dataset):
         return self.inputs.size(0)
 
     def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
+        # DataLoader 会把多条 (inputs, targets) 叠成一个 batch
         return self.inputs[index], self.targets[index]
 
 
@@ -75,10 +79,13 @@ def calc_loss_batch(
     inputs: torch.Tensor,
     targets: torch.Tensor,
 ) -> torch.Tensor:
-    # TODO 1：前向得到 logits，形状 (batch, seq, vocab)。
-    # CrossEntropyLoss 需要 (N, vocab) 和 (N,)，可用 flatten(0, 1) 与 flatten()。
-    # 传入 logits，不要额外 softmax。
-    raise NotImplementedError("请实现 calc_loss_batch")
+    # 前向得到 logits，形状 (batch, seq, vocab)；每个位置都在词表上打分
+    logits = model(inputs)
+    # CrossEntropyLoss 吃 logits + 类别索引；内部会做 log-softmax，不要再手动 softmax
+    loss_fn = nn.CrossEntropyLoss()
+    # flatten(0, 1) 把 batch 和 seq 捏成 N 个位置：(N, vocab)；targets 变成 (N,)
+    # targets[i] 仍是该位置右移后的下一个 token ID
+    return loss_fn(logits.flatten(0, 1), targets.flatten())
 
 
 def calc_loss_loader(
@@ -86,9 +93,26 @@ def calc_loss_loader(
     loader: DataLoader,
     max_batches: int | None = None,
 ) -> float:
-    # TODO 2：在 eval + no_grad 下，对若干 batch 的 loss 取平均。
-    # 结束后把模型切回原来的 train/eval 状态。
-    raise NotImplementedError("请实现 calc_loss_loader")
+    loss = 0
+    batch_count = 0
+    # 先记下进来时的 train/eval；切到 eval 之后再读，拿到的会一直是 False
+    was_training = model.training
+    model.eval()
+    # 评估只前向、不反传，不必保存计算图
+    with torch.no_grad():
+        for batch_index, (inputs, targets) in enumerate(loader):
+            # max_batches 为 None 时算完全部 batch；enumerate 从 0 开始，到上限就停
+            if max_batches is not None and batch_index >= max_batches:
+                break
+            batch_count = batch_count + 1
+            # 转成 Python float，避免把带计算图的张量一路加下去
+            loss = float(loss + calc_loss_batch(model, inputs, targets))
+    if was_training:
+        model.train()
+    else:
+        model.eval()
+    # 对实际算过的 batch loss 取平均
+    return loss / batch_count
 
 
 def main() -> None:
@@ -126,7 +150,8 @@ def main() -> None:
         return
 
     print("词表大小：", tokenizer.vocab_size)
-    print("一个 batch loss：", float(batch_loss))
+    # .item() 把 0 维标量张量转成 Python 数字，方便打印
+    print("一个 batch loss：", float(batch_loss.item()))
     print("训练 loss：", train_loss)
     print("验证 loss：", val_loss)
     print("随机权重生成：", tokenizer.decode(generated[0].tolist()))
@@ -135,8 +160,14 @@ def main() -> None:
     # 随机初始化时，loss 通常接近 log(vocab_size)
     print("log(vocab_size)：", float(torch.log(torch.tensor(float(tokenizer.vocab_size)))))
 
-    # TODO 3：说明为什么评估要用 eval + no_grad，以及训练 loss 和验证 loss 各看什么。
-    print("TODO 3：请解释评估模式与两种 loss。")
+    # eval：评估模式，关闭 dropout 这类训练期随机性
+    # no_grad：只向前，不建计算图
+    # 训练 loss 看模型在训练材料上猜下一个 token 有多准
+    # 验证 loss 看模型在没参与训练的材料上猜得怎样
+    print("eval 是评估模式，不会随机丢弃一部分激活")
+    print("no_grad 只向前，不建计算图")
+    print("训练 loss 是看训练的时候猜的下一个 token 有多准")
+    print("验证 loss 是看模型在没参与训练材料的时候猜的有多准")
 
 
 if __name__ == "__main__":
